@@ -1,0 +1,88 @@
+
+# ==================================================
+# Finora Android - Git Ignore Configuration
+# ==================================================
+
+# Gradle
+.gradle/
+**/build/
+local.properties
+
+# Kotlin
+.kotlin/
+
+# Android Studio / IntelliJ IDEA
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+
+# Android build artifacts
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+
+# Native build artifacts
+.externalNativeBuild/
+.cxx/
+
+# Android profiling and captures
+captures/
+*.hprof
+*.trace
+
+# Signing keys and credentials
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+keystore.properties
+signing.properties
+secrets.properties
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Firebase configuration (if introduced later)
+google-services.json
+
+# Local databases and financial data
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+/local-data/
+/backups/
+/exports/
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+*.swp
+*.swo
+*~
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editor-specific configuration
+.vscode/
+.fleet/
+
+# Gradle Wrapper - always keep
+!gradle/wrapper/gradle-wrapper.jar
+!gradle/wrapper/gradle-wrapper.properties
+!gradle/gradle-daemon-jvm.properties
+!gradlew
+!gradlew.bat
