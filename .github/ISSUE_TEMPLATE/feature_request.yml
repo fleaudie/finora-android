@@ -1,0 +1,128 @@
+
+name: Feature Request
+description: Propose a new feature or product capability.
+title: "[Feature]: "
+labels:
+  - "type: feature"
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for proposing a feature for Finora.
+
+        Provide enough information to evaluate the
+        feature's value, scope, and implementation.
+
+  - type: input
+    id: task-id
+    attributes:
+      label: Task ID
+      description: Internal Finora task ID, if assigned.
+      placeholder: FIN-020
+    validations:
+      required: false
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: Feature Summary
+      description: Briefly describe the proposed feature.
+      placeholder: Describe the feature and its purpose.
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement
+      description: What user problem does this feature solve?
+    validations:
+      required: true
+
+  - type: textarea
+    id: user-story
+    attributes:
+      label: User Story
+      description: Describe the feature from the user's perspective.
+      placeholder: |
+        As a user,
+        I want to ...
+        So that I can ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: Define what is included in this feature.
+      placeholder: |
+        - Requirement 1
+        - Requirement 2
+    validations:
+      required: true
+
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of Scope
+      description: Define what will not be implemented.
+    validations:
+      required: false
+
+  - type: textarea
+    id: acceptance-criteria
+    attributes:
+      label: Acceptance Criteria
+      description: Define measurable completion criteria.
+      placeholder: |
+        - [ ] Acceptance criterion 1
+        - [ ] Acceptance criterion 2
+    validations:
+      required: true
+
+  - type: textarea
+    id: technical-considerations
+    attributes:
+      label: Technical Considerations
+      description: Architecture, dependencies, and implementation constraints.
+    validations:
+      required: false
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Suggested Priority
+      options:
+        - Critical
+        - High
+        - Medium
+        - Low
+    validations:
+      required: true
+
+  - type: textarea
+    id: design
+    attributes:
+      label: Design References
+      description: Add mockups, screenshots, or design references.
+    validations:
+      required: false
+
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional Context
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Project Constraints
+      options:
+        - label: The feature does not require paid service dependencies.
+          required: true
+        - label: The feature respects Finora's privacy-first principles.
+          required: true

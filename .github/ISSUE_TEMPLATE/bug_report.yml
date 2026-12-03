@@ -1,0 +1,156 @@
+
+name: Bug Report
+description: Report a defect or unexpected application behavior.
+title: "[Bug]: "
+labels:
+  - "type: bug"
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a bug.
+
+        Do not include real financial records, personal
+        information, credentials, or sensitive data.
+
+        Use synthetic data when providing examples.
+
+  - type: input
+    id: task-id
+    attributes:
+      label: Task ID
+      description: Internal Finora task ID, if assigned.
+      placeholder: FIN-025
+    validations:
+      required: false
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: Bug Summary
+      description: Briefly describe the problem.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Open ...
+        2. Navigate to ...
+        3. Perform ...
+        4. Observe ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+      description: What should happen?
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual Behavior
+      description: What actually happens?
+    validations:
+      required: true
+
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options:
+        - Critical - Data loss or unusable application
+        - Major - Core functionality is affected
+        - Minor - Limited functional impact
+        - Cosmetic - Visual or presentation issue
+    validations:
+      required: true
+
+  - type: dropdown
+    id: reproducibility
+    attributes:
+      label: Reproducibility
+      options:
+        - Always
+        - Frequently
+        - Occasionally
+        - Once
+        - Unknown
+    validations:
+      required: true
+
+  - type: input
+    id: app-version
+    attributes:
+      label: Application Version
+      placeholder: 0.1.0-alpha
+    validations:
+      required: true
+
+  - type: input
+    id: android-version
+    attributes:
+      label: Android Version
+      placeholder: Android 16 / API 36
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: Device or Emulator
+      placeholder: Pixel emulator or physical device model
+    validations:
+      required: true
+
+  - type: dropdown
+    id: build-type
+    attributes:
+      label: Build Type
+      options:
+        - Debug
+        - Release
+        - Unknown
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant Logs
+      description: Include sanitized logs or stack traces only.
+      render: shell
+    validations:
+      required: false
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or Recordings
+      description: Remove all personal and financial information.
+    validations:
+      required: false
+
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional Context
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: confirmation
+    attributes:
+      label: Confirmation
+      options:
+        - label: I have checked for existing reports of this issue.
+          required: true
+        - label: This report contains no sensitive or personal data.
+          required: true
