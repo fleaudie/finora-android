@@ -1,0 +1,157 @@
+
+name: Engineering Task
+description: Define a technical development or maintenance task.
+title: "[Task]: "
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Define a clear, measurable engineering task.
+
+        Include the implementation scope, technical
+        requirements, and acceptance criteria.
+
+  - type: input
+    id: task-id
+    attributes:
+      label: Task ID
+      description: Internal Finora task identifier.
+      placeholder: FIN-003
+    validations:
+      required: true
+
+  - type: dropdown
+    id: task-type
+    attributes:
+      label: Task Type
+      options:
+        - Chore
+        - Build
+        - Refactor
+        - Documentation
+        - Test
+        - CI
+    validations:
+      required: true
+
+  - type: textarea
+    id: objective
+    attributes:
+      label: Objective
+      description: What should this task accomplish?
+    validations:
+      required: true
+
+  - type: textarea
+    id: background
+    attributes:
+      label: Background and Motivation
+      description: Explain why this task is necessary.
+    validations:
+      required: true
+
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      placeholder: |
+        - Implementation item 1
+        - Implementation item 2
+    validations:
+      required: true
+
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of Scope
+      description: Define work excluded from this task.
+    validations:
+      required: false
+
+  - type: textarea
+    id: technical-requirements
+    attributes:
+      label: Technical Requirements
+      description: Define implementation rules and constraints.
+    validations:
+      required: true
+
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies
+      description: List prerequisite tasks or technical dependencies.
+      placeholder: |
+        - FIN-002
+        - None, if no dependencies exist.
+    validations:
+      required: false
+
+  - type: textarea
+    id: acceptance-criteria
+    attributes:
+      label: Acceptance Criteria
+      description: Define measurable completion criteria.
+      placeholder: |
+        - [ ] Acceptance criterion 1
+        - [ ] Acceptance criterion 2
+    validations:
+      required: true
+
+  - type: textarea
+    id: validation
+    attributes:
+      label: Testing and Validation
+      description: Describe how the implementation will be verified.
+      placeholder: |
+        - Debug build
+        - Unit tests
+        - Manual configuration review
+    validations:
+      required: true
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      options:
+        - Critical
+        - High
+        - Medium
+        - Low
+    validations:
+      required: true
+
+  - type: input
+    id: estimated-effort
+    attributes:
+      label: Estimated Effort
+      placeholder: 2-3 hours
+    validations:
+      required: false
+
+  - type: textarea
+    id: risks
+    attributes:
+      label: Risks and Limitations
+      description: Identify potential risks or known limitations.
+    validations:
+      required: false
+
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional Context
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Project Constraints
+      options:
+        - label: The task follows the established project standards.
+          required: true
+        - label: No paid service dependencies are required.
+          required: true
