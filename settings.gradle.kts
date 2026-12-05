@@ -23,4 +23,13 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "Finora"
+
 include(":app")
+
+// Core modules
+include(":core:common")
+include(":core:model")
+
+// Architecture layers
+include(":domain")
+include(":data")
