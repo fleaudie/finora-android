@@ -5,14 +5,19 @@ plugins {
 
 android {
     namespace = "com.fleaudie.finora"
+
     compileSdk {
-        version = release(37)
+        version = release(
+            libs.versions.android.compile.sdk.get().toInt()
+        )
     }
 
     defaultConfig {
         applicationId = "com.fleaudie.finora"
-        minSdk = 26
-        targetSdk = 37
+
+        minSdk = libs.versions.android.min.sdk.get().toInt()
+        targetSdk = libs.versions.android.target.sdk.get().toInt()
+
         versionCode = 1
         versionName = "0.1.0-alpha"
 
@@ -27,10 +32,12 @@ android {
             }
         }
     }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
+
     buildFeatures {
         compose = true
     }
@@ -45,11 +52,14 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+
     testImplementation(libs.junit)
+
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
+
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
 }
