@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.room.Room
 import com.fleaudie.finora.data.local.FinoraDatabase
 import com.fleaudie.finora.data.local.dao.AccountDao
+import com.fleaudie.finora.data.local.dao.CategoryDao
+import com.fleaudie.finora.data.local.migration.DatabaseMigrations
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -24,8 +26,13 @@ object DatabaseModule {
                 context,
                 FinoraDatabase::class.java,
                 "finora.db",
+            ).addMigrations(
+                DatabaseMigrations.MIGRATION_1_2,
             ).build()
 
     @Provides
     fun provideAccountDao(database: FinoraDatabase): AccountDao = database.accountDao()
+
+    @Provides
+    fun provideCategoryDao(database: FinoraDatabase): CategoryDao = database.categoryDao()
 }

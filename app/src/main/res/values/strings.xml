@@ -59,4 +59,68 @@
         <item quantity="one">%d active account</item>
         <item quantity="other">%d active accounts</item>
     </plurals>
+
+    <string name="app_initialization_error">Unable to start Finora</string>
+    <string name="app_initialization_error_description">Your financial data could not be loaded. Please try again.</string>
+    <string name="action_retry">Try again</string>
+
+    <!-- Categories -->
+    <string name="categories_title">Categories</string>
+    <string name="categories_description">Organize your transactions</string>
+    <string name="category_summary_title">Your categories</string>
+    <string name="category_create">New category</string>
+    <string name="category_edit">Edit category</string>
+    <string name="category_name">Category name</string>
+    <string name="category_type">Category type</string>
+    <string name="category_icon">Icon</string>
+    <string name="category_color">Color</string>
+    <string name="category_income">Income</string>
+    <string name="category_expense">Expense</string>
+    <string name="category_active">Active</string>
+    <string name="category_archived">Archived</string>
+    <string name="category_default">Default category</string>
+    <string name="category_custom">Custom category</string>
+    <string name="category_save">Save category</string>
+    <string name="category_cancel">Cancel</string>
+    <string name="category_archive">Archive category</string>
+    <string name="category_restore">Restore category</string>
+    <string name="category_empty_title">No categories yet</string>
+    <string name="category_empty_description">Create a category to organize your transactions.</string>
+    <string name="category_archived_empty_title">No archived categories</string>
+    <string name="category_archived_empty_description">Archived categories will appear here.</string>
+    <string name="category_validation_error">Enter a valid category name.</string>
+    <string name="category_operation_error">Something went wrong. Please try again.</string>
+    <string name="category_dismiss">Dismiss</string>
+    <string name="category_type_locked">The category type cannot be changed after creation.</string>
+
+    <!-- Category icons -->
+    <string name="category_icon_salary">Salary</string>
+    <string name="category_icon_freelance">Freelance</string>
+    <string name="category_icon_investment">Investment</string>
+    <string name="category_icon_gift">Gift</string>
+    <string name="category_icon_food">Food</string>
+    <string name="category_icon_groceries">Groceries</string>
+    <string name="category_icon_transport">Transport</string>
+    <string name="category_icon_housing">Housing</string>
+    <string name="category_icon_bills">Bills</string>
+    <string name="category_icon_shopping">Shopping</string>
+    <string name="category_icon_health">Health</string>
+    <string name="category_icon_entertainment">Entertainment</string>
+    <string name="category_icon_education">Education</string>
+    <string name="category_icon_travel">Travel</string>
+    <string name="category_icon_pets">Pets</string>
+    <string name="category_icon_fitness">Fitness</string>
+    <string name="category_icon_subscription">Subscription</string>
+    <string name="category_icon_other">Other</string>
+
+    <!-- Category colors -->
+    <string name="category_color_green">Green</string>
+    <string name="category_color_blue">Blue</string>
+    <string name="category_color_purple">Purple</string>
+    <string name="category_color_pink">Pink</string>
+    <string name="category_color_orange">Orange</string>
+    <string name="category_color_yellow">Yellow</string>
+    <string name="category_color_red">Red</string>
+    <string name="category_color_teal">Teal</string>
+    <string name="category_color_gray">Gray</string>
 </resources>

@@ -7,6 +7,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.fleaudie.finora.feature.accounts.AccountsScreen
 import com.fleaudie.finora.feature.analytics.AnalyticsScreen
+import com.fleaudie.finora.feature.categories.CategoriesScreen
 import com.fleaudie.finora.feature.dashboard.DashboardScreen
 import com.fleaudie.finora.feature.transactions.AddTransactionScreen
 import com.fleaudie.finora.feature.transactions.TransactionsScreen
@@ -26,7 +27,13 @@ fun FinoraNavHost(
         }
 
         composable(FinoraDestination.TRANSACTIONS.route) {
-            TransactionsScreen()
+            TransactionsScreen(
+                onManageCategories = {
+                    navController.navigate(CATEGORIES_ROUTE) {
+                        launchSingleTop = true
+                    }
+                },
+            )
         }
 
         composable(FinoraDestination.ACCOUNTS.route) {
@@ -40,6 +47,14 @@ fun FinoraNavHost(
         composable(ADD_TRANSACTION_ROUTE) {
             AddTransactionScreen(
                 onBackClick = {
+                    navController.popBackStack()
+                },
+            )
+        }
+
+        composable(CATEGORIES_ROUTE) {
+            CategoriesScreen(
+                onBack = {
                     navController.popBackStack()
                 },
             )
