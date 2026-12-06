@@ -156,27 +156,64 @@ Squash merging is the standard merge strategy.
 - Do not leave unused imports or dead code.
 - Document non-obvious business rules.
 - Follow the established architecture boundaries.
+- Follow the repository's EditorConfig configuration.
+- Use Detekt for static code analysis.
+- Use ktlint for Kotlin code style validation.
+- Resolve relevant Android Lint findings.
+- Do not suppress quality findings without a documented justification.
+- Track deferred technical improvements in the technical debt register.
 
-## 9. Testing
+## 9. Testing and Validation
 
 Relevant changes must include appropriate tests.
 
-Before opening a pull request, run the applicable checks:
+### Local Validation
 
-    ./gradlew :app:assembleDebug
-    ./gradlew :app:testDebugUnitTest
-    ./gradlew :app:lintDebug
+Before opening a pull request, run the applicable checks from the project root.
+
+On Linux and macOS:
+
+```bash
+./gradlew assembleDebug
+./gradlew test
+./gradlew lint
+./gradlew detekt
+./gradlew ktlintCheck
+```
 
 On Windows:
 
-    .\gradlew.bat :app:assembleDebug
-    .\gradlew.bat :app:testDebugUnitTest
-    .\gradlew.bat :app:lintDebug
+```powershell
+.\gradlew.bat assembleDebug
+.\gradlew.bat test
+.\gradlew.bat lint
+.\gradlew.bat detekt
+.\gradlew.bat ktlintCheck
+```
 
-Additional checks may be introduced as the project evolves.
+### Testing Principles
 
-Documentation-only changes may mark build and test
-checks as not applicable with a clear explanation.
+- Write unit tests for business rules and financial calculations.
+- Keep tests deterministic and independent.
+- Use synthetic data for development and testing.
+- Add regression tests for relevant bug fixes.
+- Use instrumented and UI tests where appropriate.
+
+### Continuous Integration
+
+The Android CI workflow automatically runs build, unit test, lint, Detekt, and ktlint checks.
+
+CI is triggered by:
+
+- Pull requests targeting main.
+- Pushes to main.
+- Manual workflow dispatches.
+
+All configured CI checks must pass before merging a pull request.
+
+Documentation-only changes may mark local build and test checks as not applicable with a clear explanation. Automated CI checks remain mandatory.
+
+See [.github/workflows/ci.yml](.github/workflows/ci.yml) for the current CI configuration.
 
 ## 10. Security and Privacy
 
