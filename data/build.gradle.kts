@@ -6,13 +6,19 @@ android {
     namespace = "com.fleaudie.finora.data"
 
     compileSdk {
-        version = release(
-            libs.versions.android.compile.sdk.get().toInt()
-        )
+        version =
+            release(
+                libs.versions.android.compile.sdk
+                    .get()
+                    .toInt(),
+            )
     }
 
     defaultConfig {
-        minSdk = libs.versions.android.min.sdk.get().toInt()
+        minSdk =
+            libs.versions.android.min.sdk
+                .get()
+                .toInt()
     }
 
     compileOptions {

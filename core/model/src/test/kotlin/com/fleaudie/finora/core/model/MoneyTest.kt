@@ -4,7 +4,6 @@ import junit.framework.TestCase.assertEquals
 import org.junit.Test
 
 class MoneyTest {
-
     @Test
     fun `creates money with valid values`() {
         val money = Money(14999L, "TRY")

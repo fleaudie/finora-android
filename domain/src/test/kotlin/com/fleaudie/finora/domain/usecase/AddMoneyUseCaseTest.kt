@@ -5,7 +5,6 @@ import junit.framework.TestCase.assertEquals
 import org.junit.Test
 
 class AddMoneyUseCaseTest {
-
     private val useCase = AddMoneyUseCase()
 
     @Test
@@ -40,7 +39,7 @@ class AddMoneyUseCaseTest {
     fun `rejects amounts with different currencies`() {
         useCase(
             Money(1000L, "TRY"),
-            Money(1000L, "USD")
+            Money(1000L, "USD"),
         )
     }
 
@@ -48,7 +47,7 @@ class AddMoneyUseCaseTest {
     fun `rejects arithmetic overflow`() {
         useCase(
             Money(Long.MAX_VALUE, "TRY"),
-            Money(1L, "TRY")
+            Money(1L, "TRY"),
         )
     }
 }

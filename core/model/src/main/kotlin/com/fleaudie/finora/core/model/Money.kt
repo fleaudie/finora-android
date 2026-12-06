@@ -2,7 +2,7 @@ package com.fleaudie.finora.core.model
 
 data class Money(
     val amountInMinorUnits: Long,
-    val currencyCode: String
+    val currencyCode: String,
 ) {
     init {
         require(currencyCode.matches(Regex("[A-Z]{3}"))) {
