@@ -2,16 +2,16 @@ package com.fleaudie.finora.navigation
 
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.AccountBox
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.List
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.fleaudie.finora.R
 
 enum class FinoraDestination(
     val route: String,
-    @StringRes val labelRes: Int,
+    @param:StringRes val labelRes: Int,
     val icon: ImageVector,
 ) {
     DASHBOARD(
@@ -22,7 +22,7 @@ enum class FinoraDestination(
     TRANSACTIONS(
         route = "transactions",
         labelRes = R.string.nav_activity,
-        icon = Icons.Default.List,
+        Icons.AutoMirrored.Filled.List,
     ),
     ACCOUNTS(
         route = "accounts",

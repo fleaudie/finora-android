@@ -22,4 +22,41 @@
     <string name="add_transaction_description">Record a new financial transaction</string>
 
     <string name="action_back">Back</string>
+
+    <!-- Account Management -->
+    <string name="account_create">New account</string>
+    <string name="account_edit">Edit account</string>
+    <string name="account_name">Account name</string>
+    <string name="account_type">Account type</string>
+    <string name="account_currency">Currency</string>
+    <string name="account_opening_balance">Opening balance</string>
+    <string name="account_total_balance">Total opening balance</string>
+    <string name="account_active">Active</string>
+    <string name="account_archived">Archived</string>
+    <string name="account_archive">Archive account</string>
+    <string name="account_restore">Restore account</string>
+    <string name="account_save">Save account</string>
+    <string name="account_cancel">Cancel</string>
+
+    <string name="account_type_cash">Cash</string>
+    <string name="account_type_bank">Bank account</string>
+    <string name="account_type_credit_card">Credit card</string>
+    <string name="account_type_savings">Savings</string>
+    <string name="account_type_investment">Investment</string>
+    <string name="account_type_other">Other</string>
+
+    <string name="account_empty_title">No accounts yet</string>
+    <string name="account_empty_description">Create your first account to start managing your money.</string>
+    <string name="account_archived_empty_title">No archived accounts</string>
+    <string name="account_archived_empty_description">Archived accounts will appear here.</string>
+
+    <string name="account_validation_error">Enter a valid name and opening balance.</string>
+    <string name="account_operation_error">Something went wrong. Please try again.</string>
+    <string name="account_dismiss">Dismiss</string>
+    <string name="account_balance_unavailable">Balance unavailable</string>
+
+    <plurals name="account_active_count">
+        <item quantity="one">%d active account</item>
+        <item quantity="other">%d active accounts</item>
+    </plurals>
 </resources>

@@ -1,6 +1,7 @@
 package com.fleaudie.finora.di
 
-import com.fleaudie.finora.domain.usecase.AddMoneyUseCase
+import com.fleaudie.finora.domain.repository.AccountRepository
+import com.fleaudie.finora.domain.usecase.SaveAccountUseCase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -10,5 +11,5 @@ import dagger.hilt.components.SingletonComponent
 @InstallIn(SingletonComponent::class)
 object UseCaseModule {
     @Provides
-    fun provideAddMoneyUseCase(): AddMoneyUseCase = AddMoneyUseCase()
+    fun provideSaveAccountUseCase(repository: AccountRepository): SaveAccountUseCase = SaveAccountUseCase(repository)
 }
