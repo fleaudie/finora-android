@@ -1,3 +1,25 @@
 <resources>
     <string name="app_name">Finora</string>
+
+    <string name="nav_home">Home</string>
+    <string name="nav_activity">Activity</string>
+    <string name="nav_accounts">Accounts</string>
+    <string name="nav_insights">Insights</string>
+
+    <string name="dashboard_title">Overview</string>
+    <string name="dashboard_description">Your financial overview</string>
+
+    <string name="transactions_title">Transactions</string>
+    <string name="transactions_description">Track your income and expenses</string>
+
+    <string name="accounts_title">Accounts</string>
+    <string name="accounts_description">Manage your financial accounts</string>
+
+    <string name="analytics_title">Insights</string>
+    <string name="analytics_description">Understand your spending habits</string>
+
+    <string name="add_transaction_title">Add transaction</string>
+    <string name="add_transaction_description">Record a new financial transaction</string>
+
+    <string name="action_back">Back</string>
 </resources>

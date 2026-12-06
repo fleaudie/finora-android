@@ -1,0 +1,48 @@
+package com.fleaudie.finora.navigation
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import com.fleaudie.finora.feature.accounts.AccountsScreen
+import com.fleaudie.finora.feature.analytics.AnalyticsScreen
+import com.fleaudie.finora.feature.dashboard.DashboardScreen
+import com.fleaudie.finora.feature.transactions.AddTransactionScreen
+import com.fleaudie.finora.feature.transactions.TransactionsScreen
+
+@Composable
+fun FinoraNavHost(
+    navController: NavHostController,
+    modifier: Modifier = Modifier,
+) {
+    NavHost(
+        navController = navController,
+        startDestination = FinoraDestination.DASHBOARD.route,
+        modifier = modifier,
+    ) {
+        composable(FinoraDestination.DASHBOARD.route) {
+            DashboardScreen()
+        }
+
+        composable(FinoraDestination.TRANSACTIONS.route) {
+            TransactionsScreen()
+        }
+
+        composable(FinoraDestination.ACCOUNTS.route) {
+            AccountsScreen()
+        }
+
+        composable(FinoraDestination.ANALYTICS.route) {
+            AnalyticsScreen()
+        }
+
+        composable(ADD_TRANSACTION_ROUTE) {
+            AddTransactionScreen(
+                onBackClick = {
+                    navController.popBackStack()
+                },
+            )
+        }
+    }
+}

@@ -1,0 +1,39 @@
+package com.fleaudie.finora.navigation
+
+import androidx.annotation.StringRes
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountBox
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.List
+import androidx.compose.ui.graphics.vector.ImageVector
+import com.fleaudie.finora.R
+
+enum class FinoraDestination(
+    val route: String,
+    @StringRes val labelRes: Int,
+    val icon: ImageVector,
+) {
+    DASHBOARD(
+        route = "dashboard",
+        labelRes = R.string.nav_home,
+        icon = Icons.Default.Home,
+    ),
+    TRANSACTIONS(
+        route = "transactions",
+        labelRes = R.string.nav_activity,
+        icon = Icons.Default.List,
+    ),
+    ACCOUNTS(
+        route = "accounts",
+        labelRes = R.string.nav_accounts,
+        icon = Icons.Default.AccountBox,
+    ),
+    ANALYTICS(
+        route = "analytics",
+        labelRes = R.string.nav_insights,
+        icon = Icons.Default.Info,
+    ),
+}
+
+internal const val ADD_TRANSACTION_ROUTE = "add_transaction"

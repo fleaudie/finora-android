@@ -30,6 +30,8 @@ junit = "4.13.2"
 androidx-test-junit = "1.3.0"
 androidx-test-espresso = "3.7.0"
 
+navigationCompose = "2.9.0"
+
 
 [libraries]
 
@@ -68,6 +70,9 @@ androidx-compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-
 # Dependency Injection
 hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }
 hilt-compiler = { group = "com.google.dagger", name = "hilt-compiler", version.ref = "hilt" }
+
+androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigationCompose" }
+androidx-compose-material-icons-core = { group = "androidx.compose.material", name = "material-icons-core", version = "1.7.8" }
 
 [plugins]
 
