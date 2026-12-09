@@ -38,3 +38,5 @@ enum class FinoraDestination(
 
 internal const val ADD_TRANSACTION_ROUTE = "add_transaction"
 internal const val CATEGORIES_ROUTE = "categories"
+
+internal const val BUDGETS_ROUTE = "budgets"

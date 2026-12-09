@@ -26,6 +26,7 @@ import com.fleaudie.finora.core.model.DashboardData
 import com.fleaudie.finora.core.model.DashboardSummary
 import com.fleaudie.finora.feature.dashboard.components.DashboardAccountCard
 import com.fleaudie.finora.feature.dashboard.components.DashboardBalanceCard
+import com.fleaudie.finora.feature.dashboard.components.DashboardBudgetSection
 import com.fleaudie.finora.feature.dashboard.components.DashboardMonthlyCard
 import com.fleaudie.finora.feature.dashboard.components.DashboardSectionHeader
 import com.fleaudie.finora.feature.dashboard.components.DashboardTransactionCard
@@ -37,6 +38,7 @@ import java.util.Locale
 fun DashboardScreen(
     onViewAccounts: () -> Unit,
     onViewTransactions: () -> Unit,
+    onViewBudgets: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: DashboardViewModel = hiltViewModel(),
 ) {
@@ -55,17 +57,24 @@ fun DashboardScreen(
 
         when (val currentState = state) {
             DashboardUiState.Loading -> DashboardLoading()
+
             DashboardUiState.Error ->
                 DashboardError(onRetry = viewModel::retry)
 
             is DashboardUiState.Empty ->
-                DashboardEmpty(onViewAccounts = onViewAccounts)
+                DashboardEmptyContent(
+                    data = currentState.data,
+                    onViewAccounts = onViewAccounts,
+                    onViewBudgets = onViewBudgets,
+                    modifier = Modifier.weight(1f),
+                )
 
             is DashboardUiState.Content ->
                 DashboardContent(
                     data = currentState.data,
                     onViewAccounts = onViewAccounts,
                     onViewTransactions = onViewTransactions,
+                    onViewBudgets = onViewBudgets,
                     modifier = Modifier.weight(1f),
                 )
         }
@@ -96,6 +105,7 @@ private fun DashboardContent(
     data: DashboardData,
     onViewAccounts: () -> Unit,
     onViewTransactions: () -> Unit,
+    onViewBudgets: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
@@ -108,6 +118,13 @@ private fun DashboardContent(
         }
 
         monthlyOverviewSection(data = data)
+
+        item(key = "monthly-budgets") {
+            DashboardBudgetSection(
+                period = data.period,
+                onViewBudgets = onViewBudgets,
+            )
+        }
 
         accountsSection(
             summary = data.summary,
@@ -237,6 +254,33 @@ private fun DashboardEmpty(onViewAccounts: () -> Unit) {
         actionLabel = stringResource(R.string.dashboard_manage_accounts),
         onAction = onViewAccounts,
     )
+}
+
+@Composable
+private fun DashboardEmptyContent(
+    data: DashboardData,
+    onViewAccounts: () -> Unit,
+    onViewBudgets: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    LazyColumn(
+        modifier = modifier,
+        contentPadding = PaddingValues(bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        item {
+            DashboardEmpty(
+                onViewAccounts = onViewAccounts,
+            )
+        }
+
+        item(key = "monthly-budgets") {
+            DashboardBudgetSection(
+                period = data.period,
+                onViewBudgets = onViewBudgets,
+            )
+        }
+    }
 }
 
 @Composable

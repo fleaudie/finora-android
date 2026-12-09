@@ -98,4 +98,41 @@ internal object DatabaseMigrations {
                 )
             }
         }
+
+    val MIGRATION_3_4 =
+        object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS budgets (
+                        id TEXT NOT NULL,
+                        category_id TEXT NOT NULL,
+                        year_month TEXT NOT NULL,
+                        amount_minor_units INTEGER NOT NULL,
+                        currency_code TEXT NOT NULL,
+                        PRIMARY KEY(id),
+                        FOREIGN KEY(category_id)
+                            REFERENCES categories(id)
+                            ON UPDATE NO ACTION ON DELETE RESTRICT
+                    )
+                    """.trimIndent(),
+                )
+
+                db.execSQL(
+                    """
+                    CREATE UNIQUE INDEX IF NOT EXISTS
+                        index_budgets_category_id_year_month_currency_code
+                    ON budgets (category_id, year_month, currency_code)
+                    """.trimIndent(),
+                )
+
+                db.execSQL(
+                    """
+                    CREATE INDEX IF NOT EXISTS
+                        index_budgets_year_month
+                    ON budgets (year_month)
+                    """.trimIndent(),
+                )
+            }
+        }
 }

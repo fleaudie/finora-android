@@ -35,7 +35,7 @@ The project emphasizes maintainability, scalability, privacy, and a modern Andro
 - [x] Automatic account balance calculation
 - [x] Offline financial data persistence
 - [x] Financial dashboard
-- [ ] Budget planning and tracking
+- [x] Budget planning and tracking
 - [ ] Financial analytics and reports
 - [ ] Application settings
 - [ ] Local backup and restore
@@ -200,7 +200,7 @@ Implemented functionality includes:
 - Transaction history with combined filters.
 - Reactive account balance calculation.
 - Currency-aware monetary input and formatting.
-- Room persistence with schema version 3.
+- Room persistence with schema version 4.
 - Non-destructive database migrations.
 - Automated unit and integration testing.
 - GitHub Actions continuous integration.
@@ -210,6 +210,16 @@ Implemented functionality includes:
 - Active account overview and recent transactions.
 - Automatic monthly period and timezone updates.
 - Dashboard error handling and retry support.
+- Category-based monthly budget management.
+- Budget creation, editing and deletion.
+- Currency-aware budget planning.
+- Reactive budget progress calculation.
+- Budget spending and remaining amount tracking.
+- Budget warning and exceeded limit indicators.
+- Monthly budget navigation.
+- Dashboard budget summary integration.
+- Budget validation and duplicate prevention.
+- Non-destructive Room migration from version 3 to 4.
 
 Transaction management has passed local build, unit test,
 static analysis, instrumented test and manual end-to-end
@@ -219,6 +229,11 @@ Financial dashboard validation includes 38 automated tests
 and 46 successful manual end-to-end checks covering financial
 accuracy, reactive updates, date handling, navigation,
 theme compatibility, persistence and offline behavior.
+
+Budget management validation includes 130 successful
+automated tests (108 unit tests and 22 instrumentation
+tests), 8 successful integration smoke checks and 52
+successful manual end-to-end checks.
 
 Known limitations are documented in the technical debt
 register.

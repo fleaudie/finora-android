@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import com.fleaudie.finora.data.local.FinoraDatabase
 import com.fleaudie.finora.data.local.dao.AccountDao
+import com.fleaudie.finora.data.local.dao.BudgetDao
 import com.fleaudie.finora.data.local.dao.CategoryDao
 import com.fleaudie.finora.data.local.dao.TransactionDao
 import com.fleaudie.finora.data.local.migration.DatabaseMigrations
@@ -30,6 +31,7 @@ object DatabaseModule {
             ).addMigrations(
                 DatabaseMigrations.MIGRATION_1_2,
                 DatabaseMigrations.MIGRATION_2_3,
+                DatabaseMigrations.MIGRATION_3_4,
             ).build()
 
     @Provides
@@ -40,4 +42,7 @@ object DatabaseModule {
 
     @Provides
     fun provideTransactionDao(database: FinoraDatabase): TransactionDao = database.transactionDao()
+
+    @Provides
+    fun provideBudgetDao(database: FinoraDatabase): BudgetDao = database.budgetDao()
 }

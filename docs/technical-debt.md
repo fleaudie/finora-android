@@ -76,15 +76,19 @@ resolved before production use.
 
 ## Core Financial Features
 
-| ID | Description | Priority | Status |
-|---|---|---|---|
-| TD-001 | KSP incremental compilation snapshot instability | Medium | Open |
-| TD-002 | Non-atomic account and transaction Flow snapshots | High | Open |
-| TD-003 | Balance overflow prevention during writes | High | Open |
-| TD-004 | Reactive observation recovery after upstream failures | Medium | Open |
-| TD-005 | Deprecated Compose icon references | Low | Open |
-| TD-006 | Financial aggregation scalability | Medium | Open |
-| TD-007 | End-to-end monthly rollover test coverage | Low | Open |
+| ID | Description | Priority | Status      |
+|---|---|---|-------------|
+| TD-001 | KSP incremental compilation snapshot instability | Medium | Open        |
+| TD-002 | Non-atomic account and transaction Flow snapshots | High | Open        |
+| TD-003 | Balance overflow prevention during writes | High | Open        |
+| TD-004 | Reactive observation recovery after upstream failures | Medium | In Progress |
+| TD-005 | Deprecated Compose icon references | Low | Open        |
+| TD-006 | Financial aggregation scalability | Medium | Open        |
+| TD-007 | End-to-end monthly rollover test coverage | Low | Open        |
+| TD-008 | Dashboard-to-budget period navigation consistency | Low | Open |
+| TD-009 | Budget progress overflow isolation | High | Open |
+| TD-010 | Budget screen process death state restoration | Low | Open |
+| TD-011 | Budget repository concurrency and reactive integration coverage | Medium | Open |
 
 ### TD-001: KSP Snapshot Instability
 
@@ -105,6 +109,15 @@ development.
 
 Stopping Gradle daemons and cleaning project build outputs
 restored successful compilation and testing.
+
+The underlying cause remains unresolved.
+
+The issue occurred again during budget management
+development after dependency injection module changes.
+
+Stopping Gradle daemons, cleaning project build outputs
+and rebuilding without build and configuration caches
+restored successful compilation.
 
 The underlying cause remains unresolved.
 
@@ -131,6 +144,17 @@ not guarantee atomic account and transaction snapshots.
 
 Status remains Open.
 
+Budget management introduces an additional combination
+of independent budget and transaction repository flows.
+
+Budget progress may temporarily reflect records from
+different database snapshots.
+
+Evaluate a shared atomic observation strategy across
+account balances, dashboard summaries and budget progress.
+
+Status remains Open.
+
 ### TD-003: Balance Overflow Prevention
 
 BigInteger prevents intermediate arithmetic overflow.
@@ -152,6 +176,18 @@ unavailable without terminating the dashboard observation.
 
 Write-time overflow prevention remains unresolved.
 
+Budget progress calculations use BigInteger for
+intermediate arithmetic and exact conversion to Long
+for monetary results.
+
+Unrepresentable spending or remaining amounts may
+produce a budget observation error.
+
+Atomic write-time financial validation remains
+incomplete.
+
+Status remains Open.
+
 ### TD-004: Observation Recovery
 
 ViewModels expose error states when repository observation
@@ -170,6 +206,18 @@ Equivalent recovery behavior across other affected
 ViewModels remains to be evaluated.
 
 Status: In Progress.
+
+BudgetViewModel and DashboardBudgetViewModel introduce
+explicit observation error states and manual retry
+support.
+
+Dashboard budget observation recovery is covered by
+automated tests.
+
+Recovery behavior across remaining affected ViewModels
+requires further evaluation.
+
+Status remains In Progress.
 
 ### TD-005: Deprecated Compose Icons
 
@@ -193,6 +241,19 @@ incremental calculation strategies.
 
 No premature optimization is required.
 
+Budget progress currently observes the complete
+transaction collection and calculates progress for
+each budget in the selected month.
+
+Dashboard and budget management observations may
+perform overlapping calculations.
+
+Benchmark representative budget counts and transaction
+history sizes before introducing database-level
+aggregation or shared calculation caching.
+
+Status remains Open.
+
 ### TD-007: Monthly Rollover Test Coverage
 
 Automated tests verify monthly period transitions,
@@ -204,6 +265,64 @@ filtering independently.
 An integration test that verifies automatic financial
 summary recalculation during a live month transition
 remains to be implemented.
+
+### TD-008: Budget Period Navigation Consistency
+
+Dashboard budget summaries use the selected dashboard
+period.
+
+Opening the budget management screen currently initializes
+its selected month independently.
+
+Pass the selected dashboard month through navigation
+arguments to preserve reporting context.
+
+Validate navigation across month and year boundaries.
+
+### TD-009: Budget Progress Overflow Isolation
+
+Budget progress uses BigInteger for intermediate
+financial calculations.
+
+However, spending and remaining amounts must fit within
+the Long-based Money representation.
+
+An unrepresentable result may terminate the current
+budget observation and affect other budgets in the same
+collection.
+
+Evaluate per-budget calculation failure isolation and
+an explicit unavailable monetary result representation.
+
+Resolve before production use.
+
+### TD-010: Budget Process Death State Restoration
+
+Budget presentation state is maintained by ViewModels.
+
+Configuration changes preserve the active ViewModel
+state, but process death restoration is not currently
+guaranteed.
+
+Evaluate SavedStateHandle for restoring selected months
+and appropriate unsaved form state.
+
+Add process recreation test coverage.
+
+### TD-011: Budget Repository Integration Coverage
+
+Budget repository tests validate persistence,
+validation, uniqueness and database constraints.
+
+Reactive behavior is covered by domain and presentation
+unit tests using fake repositories.
+
+Continuous Room Flow invalidation behavior and
+concurrent duplicate budget writes require additional
+integration test coverage.
+
+Verify concurrent persistence operations and reactive
+updates against the real Room implementation.
 
 ## Repository Governance
 

@@ -3,9 +3,11 @@ package com.fleaudie.finora.data.local
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import com.fleaudie.finora.data.local.dao.AccountDao
+import com.fleaudie.finora.data.local.dao.BudgetDao
 import com.fleaudie.finora.data.local.dao.CategoryDao
 import com.fleaudie.finora.data.local.dao.TransactionDao
 import com.fleaudie.finora.data.local.entity.AccountEntity
+import com.fleaudie.finora.data.local.entity.BudgetEntity
 import com.fleaudie.finora.data.local.entity.CategoryEntity
 import com.fleaudie.finora.data.local.entity.TransactionEntity
 
@@ -14,8 +16,9 @@ import com.fleaudie.finora.data.local.entity.TransactionEntity
         AccountEntity::class,
         CategoryEntity::class,
         TransactionEntity::class,
+        BudgetEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
 )
 abstract class FinoraDatabase : RoomDatabase() {
@@ -24,4 +27,6 @@ abstract class FinoraDatabase : RoomDatabase() {
     abstract fun categoryDao(): CategoryDao
 
     abstract fun transactionDao(): TransactionDao
+
+    abstract fun budgetDao(): BudgetDao
 }

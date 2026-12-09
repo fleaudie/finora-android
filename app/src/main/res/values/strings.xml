@@ -207,4 +207,49 @@
     <string name="dashboard_error_title">Unable to load overview</string>
     <string name="dashboard_error_description">Your financial overview could not be loaded. Please try again.</string>
 
+    <!-- Budget Management -->
+    <string name="budget_title">Budgets</string>
+    <string name="budget_description">Plan your spending and stay in control.</string>
+    <string name="budget_add">+ Add</string>
+    <string name="budget_create">Create budget</string>
+    <string name="budget_edit">Edit budget</string>
+    <string name="budget_delete">Delete budget</string>
+
+    <string name="budget_previous_month">Previous month</string>
+    <string name="budget_next_month">Next month</string>
+    <string name="budget_current_month">Current month</string>
+
+    <string name="budget_empty">No budgets for this month.</string>
+    <string name="budget_load_error">Unable to load budgets.</string>
+    <string name="budget_retry">Retry</string>
+    <string name="budget_unknown_category">Unknown category</string>
+
+    <string name="budget_status_normal">On track</string>
+    <string name="budget_status_warning">Near limit</string>
+    <string name="budget_status_limit_reached">Limit reached</string>
+    <string name="budget_status_exceeded">Exceeded</string>
+
+    <string name="budget_spent_of_limit">%1$s / %2$s</string>
+    <string name="budget_remaining">Remaining</string>
+    <string name="budget_percentage_used">%1$s used</string>
+
+    <string name="budget_category">Category</string>
+    <string name="budget_select_category">Select category</string>
+    <string name="budget_no_categories">No active expense categories available.</string>
+    <string name="budget_currency">Currency</string>
+    <string name="budget_amount">Budget amount</string>
+
+    <string name="budget_save">Save</string>
+    <string name="budget_saving">Saving…</string>
+    <string name="budget_cancel">Cancel</string>
+    <string name="budget_deleting">Deleting…</string>
+
+    <string name="budget_validation_error">Enter a valid positive amount and ensure a budget does not already exist for this category, month and currency.</string>
+    <string name="budget_operation_error">Unable to complete the operation. Please try again.</string>
+    <string name="budget_delete_message">Delete the budget for %1$s? Your existing transactions will not be deleted.</string>
+
+    <string name="budget_back">Back</string>
+    <string name="dashboard_monthly_budgets">Monthly budgets</string>
+    <string name="dashboard_budget_count">Monthly budgets: %1$d</string>
+
 </resources>

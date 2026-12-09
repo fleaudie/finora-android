@@ -62,6 +62,9 @@ Implemented presentation features include:
 - Category management.
 - Transaction management.
 - Financial dashboard.
+- Monthly budget management.
+- Budget form validation and state reduction.
+- Dashboard budget summary integration.
 
 ViewModels expose immutable UI state through StateFlow.
 User interactions are represented as events and processed
@@ -99,6 +102,12 @@ Implemented responsibilities include:
 - Shared account balance calculation.
 - Reactive financial dashboard observation.
 - Monthly financial period observation.
+- Budget validation and persistence orchestration.
+- Budget deletion.
+- Currency-aware monthly budget progress calculation.
+- Budget spending and remaining amount calculation.
+- Budget status classification.
+- Reactive budget progress observation.
 
 Financial business rules remain independent of Android
 framework components and persistence implementations.
@@ -110,13 +119,14 @@ Room for structured local financial data.
 
 ### Database
 
-The current Room database schema version is 3.
+The current Room database schema version is 4.
 
 | Table | Responsibility |
 |---|---|
 | accounts | Account metadata and opening balances |
 | categories | Income and expense categories |
 | transactions | Income, expense and transfer records |
+| budgets | Category-based monthly spending limits |
 
 ### Schema Evolution
 
@@ -130,7 +140,7 @@ Supported migration paths include:
 
 - Version 1 to version 2.
 - Version 2 to version 3.
-- Version 1 to version 3 through chained migrations.
+- Version 1 to version 4 through chained migrations.
 
 Migration tests verify schema compatibility and existing
 data preservation.
@@ -390,3 +400,151 @@ Architecture changes must:
 - [Technical Debt](technical-debt.md)
 - [Architecture Decision Records](adr/)
 - [Contribution Guidelines](../CONTRIBUTING.md)
+
+## Budget Management Architecture
+
+Budget management follows the existing Clean Architecture,
+MVVM and Unidirectional Data Flow principles.
+
+### Core Models
+
+| Model | Responsibility |
+|---|---|
+| Budget | Category-based monthly spending limit |
+| BudgetProgress | Derived spending, remaining amount and usage percentage |
+| BudgetStatus | Budget usage classification |
+
+Budget amounts are represented using Money and integer
+minor units.
+
+Monthly budget periods are represented using YearMonth.
+
+### Domain Use Cases
+
+| Use Case | Responsibility |
+|---|---|
+| SaveBudgetUseCase | Validate and persist budgets |
+| DeleteBudgetUseCase | Delete existing budgets |
+| CalculateBudgetProgressUseCase | Calculate budget usage and status |
+| ObserveBudgetProgressUseCase | Observe reactive budget progress |
+
+Budget spending is derived exclusively from expense
+transactions matching the budget category, currency and
+monthly period.
+
+Income and transfer transactions are excluded.
+
+### Budget Status Rules
+
+| Status | Usage |
+|---|---|
+| NORMAL | Below 80% |
+| WARNING | At least 80% and below 100% |
+| LIMIT_REACHED | Exactly 100% |
+| EXCEEDED | Above 100% |
+
+Financial calculations use BigInteger for intermediate
+arithmetic.
+
+Budget status classification uses exact integer comparisons.
+Floating-point percentages are used for presentation only.
+
+### Persistence
+
+Budgets are stored in the Room budgets table.
+
+Each budget is uniquely identified by its ID.
+
+A composite unique index prevents duplicate budgets for
+the same category, month and currency.
+
+Budget records reference existing categories through a
+foreign key with restricted deletion.
+
+Repository validation and persistence are performed within
+a database transaction.
+
+Budget progress, spending totals, remaining amounts and
+status values are not persisted independently.
+
+Deleting a budget does not delete its associated financial
+transactions.
+
+Existing budgets associated with archived categories remain
+visible and deletable. Editing requires an active expense
+category.
+
+### Reactive Data Flow
+
+```mermaid
+flowchart TD
+    BDB[Room Budget Table] --> BR[BudgetRepository]
+    TDB[Room Transaction Table] --> TR[TransactionRepository]
+    BR --> OBS[ObserveBudgetProgressUseCase]
+    TR --> OBS
+    OBS --> CALC[CalculateBudgetProgressUseCase]
+    CALC --> BVM[BudgetViewModel]
+    CALC --> DVM[DashboardBudgetViewModel]
+    BVM --> BS[BudgetScreen]
+    DVM --> DS[DashboardBudgetSection]
+    BS -->|User Actions| BVM
+    BVM --> RED[BudgetStateReducer]
+    RED --> BVM
+    BVM --> SAVE[SaveBudgetUseCase]
+    BVM --> DEL[DeleteBudgetUseCase]
+    SAVE --> BR
+    DEL --> BR
+```
+
+### Presentation
+
+BudgetViewModel manages monthly selection, reactive content,
+form submission, deletion and operation errors.
+
+BudgetStateReducer handles synchronous UI state transitions.
+
+DashboardBudgetViewModel independently observes budget
+progress for the selected dashboard period.
+
+Budget observation failures are isolated from the main
+financial dashboard.
+
+Both budget presentation components provide explicit
+loading and error states with retry support.
+
+### Database Migration
+
+Schema version 4 introduces the budgets table and its
+associated indexes.
+
+Migration 3 to 4 preserves existing account, category
+and transaction records.
+
+Previous migration paths remain supported.
+
+### Testing Strategy
+
+Budget management is validated through:
+
+- Domain calculation and validation unit tests.
+- Reactive observation unit tests.
+- Form validation and state reducer unit tests.
+- ViewModel unit tests.
+- Room repository instrumentation tests.
+- Database migration instrumentation tests.
+- Integration smoke testing.
+- Manual end-to-end testing.
+
+### Limitations
+
+Budget calculations currently combine independent budget
+and transaction repository flows.
+
+Large transaction histories may require optimized
+database-level aggregation.
+
+Unrepresentable monetary results require additional
+financial correctness hardening.
+
+Recurring budgets, budget notifications, forecasting and
+currency conversion are outside the current scope.
