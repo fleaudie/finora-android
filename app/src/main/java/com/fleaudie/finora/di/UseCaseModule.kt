@@ -4,9 +4,13 @@ import com.fleaudie.finora.domain.repository.AccountRepository
 import com.fleaudie.finora.domain.repository.CategoryRepository
 import com.fleaudie.finora.domain.repository.TransactionRepository
 import com.fleaudie.finora.domain.usecase.CalculateAccountBalanceUseCase
+import com.fleaudie.finora.domain.usecase.CalculateAccountBalancesUseCase
+import com.fleaudie.finora.domain.usecase.CalculateDashboardSummaryUseCase
 import com.fleaudie.finora.domain.usecase.DeleteTransactionUseCase
 import com.fleaudie.finora.domain.usecase.InitializeCategoriesUseCase
 import com.fleaudie.finora.domain.usecase.ObserveAccountBalancesUseCase
+import com.fleaudie.finora.domain.usecase.ObserveDashboardPeriodUseCase
+import com.fleaudie.finora.domain.usecase.ObserveDashboardUseCase
 import com.fleaudie.finora.domain.usecase.SaveAccountUseCase
 import com.fleaudie.finora.domain.usecase.SaveCategoryUseCase
 import com.fleaudie.finora.domain.usecase.SaveTransactionUseCase
@@ -49,14 +53,44 @@ object UseCaseModule {
     fun provideCalculateAccountBalanceUseCase(): CalculateAccountBalanceUseCase = CalculateAccountBalanceUseCase()
 
     @Provides
+    fun provideCalculateAccountBalancesUseCase(
+        calculateAccountBalanceUseCase: CalculateAccountBalanceUseCase,
+    ): CalculateAccountBalancesUseCase =
+        CalculateAccountBalancesUseCase(
+            calculateAccountBalanceUseCase = calculateAccountBalanceUseCase,
+        )
+
+    @Provides
     fun provideObserveAccountBalancesUseCase(
         accountRepository: AccountRepository,
         transactionRepository: TransactionRepository,
-        calculateAccountBalanceUseCase: CalculateAccountBalanceUseCase,
+        calculateAccountBalancesUseCase: CalculateAccountBalancesUseCase,
     ): ObserveAccountBalancesUseCase =
         ObserveAccountBalancesUseCase(
             accountRepository = accountRepository,
             transactionRepository = transactionRepository,
-            calculateAccountBalanceUseCase = calculateAccountBalanceUseCase,
+            calculateAccountBalancesUseCase = calculateAccountBalancesUseCase,
+        )
+
+    @Provides
+    fun provideCalculateDashboardSummaryUseCase(): CalculateDashboardSummaryUseCase = CalculateDashboardSummaryUseCase()
+
+    @Provides
+    fun provideObserveDashboardPeriodUseCase(): ObserveDashboardPeriodUseCase = ObserveDashboardPeriodUseCase()
+
+    @Provides
+    fun provideObserveDashboardUseCase(
+        accountRepository: AccountRepository,
+        transactionRepository: TransactionRepository,
+        calculateAccountBalancesUseCase: CalculateAccountBalancesUseCase,
+        calculateDashboardSummaryUseCase: CalculateDashboardSummaryUseCase,
+        observeDashboardPeriodUseCase: ObserveDashboardPeriodUseCase,
+    ): ObserveDashboardUseCase =
+        ObserveDashboardUseCase(
+            accountRepository = accountRepository,
+            transactionRepository = transactionRepository,
+            calculateAccountBalancesUseCase = calculateAccountBalancesUseCase,
+            calculateDashboardSummaryUseCase = calculateDashboardSummaryUseCase,
+            observeDashboardPeriodUseCase = observeDashboardPeriodUseCase,
         )
 }

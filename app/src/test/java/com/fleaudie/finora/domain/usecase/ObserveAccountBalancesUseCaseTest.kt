@@ -26,8 +26,11 @@ class ObserveAccountBalancesUseCaseTest {
         ObserveAccountBalancesUseCase(
             accountRepository = accountRepository,
             transactionRepository = transactionRepository,
-            calculateAccountBalanceUseCase =
-                CalculateAccountBalanceUseCase(),
+            calculateAccountBalancesUseCase =
+                CalculateAccountBalancesUseCase(
+                    calculateAccountBalanceUseCase =
+                        CalculateAccountBalanceUseCase(),
+                ),
         )
 
     private val account =

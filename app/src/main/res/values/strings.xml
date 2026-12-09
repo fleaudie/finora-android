@@ -188,4 +188,23 @@
     <string name="transaction_delete_description">This transaction will be permanently deleted. The related account balances will be recalculated. This action cannot be undone.</string>
     <string name="transaction_delete_summary">%1$s · %2$s</string>
     <string name="transaction_delete_action">Delete</string>
+
+    <!-- Financial Dashboard -->
+    <string name="dashboard_monthly_overview">Monthly overview</string>
+    <string name="dashboard_net_cash_flow">Net cash flow</string>
+    <string name="dashboard_my_accounts">My accounts</string>
+    <string name="dashboard_recent_transactions">Recent transactions</string>
+    <string name="dashboard_view_all">View all</string>
+
+    <string name="dashboard_amount_unavailable">Unavailable</string>
+    <string name="dashboard_includes_archived">Includes archived accounts</string>
+    <string name="dashboard_no_active_accounts">No active accounts</string>
+
+    <string name="dashboard_empty_title">Welcome to Finora</string>
+    <string name="dashboard_empty_description">Create your first account to start tracking your finances.</string>
+    <string name="dashboard_manage_accounts">Manage accounts</string>
+
+    <string name="dashboard_error_title">Unable to load overview</string>
+    <string name="dashboard_error_description">Your financial overview could not be loaded. Please try again.</string>
+
 </resources>

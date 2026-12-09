@@ -23,7 +23,18 @@ fun FinoraNavHost(
         modifier = modifier,
     ) {
         composable(FinoraDestination.DASHBOARD.route) {
-            DashboardScreen()
+            DashboardScreen(
+                onViewAccounts = {
+                    navController.navigateToTopLevel(
+                        FinoraDestination.ACCOUNTS,
+                    )
+                },
+                onViewTransactions = {
+                    navController.navigateToTopLevel(
+                        FinoraDestination.TRANSACTIONS,
+                    )
+                },
+            )
         }
 
         composable(FinoraDestination.TRANSACTIONS.route) {

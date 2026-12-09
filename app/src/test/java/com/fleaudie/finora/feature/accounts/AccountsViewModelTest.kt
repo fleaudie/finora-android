@@ -7,6 +7,7 @@ import com.fleaudie.finora.core.model.Money
 import com.fleaudie.finora.core.model.Transaction
 import com.fleaudie.finora.core.model.TransactionType
 import com.fleaudie.finora.domain.usecase.CalculateAccountBalanceUseCase
+import com.fleaudie.finora.domain.usecase.CalculateAccountBalancesUseCase
 import com.fleaudie.finora.domain.usecase.ObserveAccountBalancesUseCase
 import com.fleaudie.finora.domain.usecase.SaveAccountUseCase
 import com.fleaudie.finora.testing.FakeAccountRepository
@@ -72,8 +73,11 @@ class AccountsViewModelTest {
                     ObserveAccountBalancesUseCase(
                         accountRepository = repository,
                         transactionRepository = transactionRepository,
-                        calculateAccountBalanceUseCase =
-                            CalculateAccountBalanceUseCase(),
+                        calculateAccountBalancesUseCase =
+                            CalculateAccountBalancesUseCase(
+                                calculateAccountBalanceUseCase =
+                                    CalculateAccountBalanceUseCase(),
+                            ),
                     ),
             )
     }

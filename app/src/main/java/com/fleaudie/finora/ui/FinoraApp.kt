@@ -7,12 +7,12 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.fleaudie.finora.navigation.ADD_TRANSACTION_ROUTE
 import com.fleaudie.finora.navigation.FinoraDestination
 import com.fleaudie.finora.navigation.FinoraNavHost
+import com.fleaudie.finora.navigation.navigateToTopLevel
 import com.fleaudie.finora.ui.components.FinoraBottomBar
 
 @Composable
@@ -35,18 +35,7 @@ fun FinoraApp(modifier: Modifier = Modifier) {
                 FinoraBottomBar(
                     currentRoute = currentRoute,
                     onDestinationClick = { destination ->
-                        navController.navigate(destination.route) {
-                            popUpTo(
-                                navController.graph
-                                    .findStartDestination()
-                                    .id,
-                            ) {
-                                saveState = true
-                            }
-
-                            launchSingleTop = true
-                            restoreState = true
-                        }
+                        navController.navigateToTopLevel(destination)
                     },
                     onAddTransactionClick = {
                         navController.navigate(ADD_TRANSACTION_ROUTE) {

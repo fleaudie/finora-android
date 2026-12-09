@@ -34,7 +34,7 @@ The project emphasizes maintainability, scalability, privacy, and a modern Andro
 - [x] Transaction history and filtering
 - [x] Automatic account balance calculation
 - [x] Offline financial data persistence
-- [ ] Financial dashboard
+- [x] Financial dashboard
 - [ ] Budget planning and tracking
 - [ ] Financial analytics and reports
 - [ ] Application settings
@@ -204,10 +204,21 @@ Implemented functionality includes:
 - Non-destructive database migrations.
 - Automated unit and integration testing.
 - GitHub Actions continuous integration.
+- Reactive financial dashboard.
+- Currency-separated total balance and monthly financial summaries.
+- Monthly income, expense and net cash flow calculation.
+- Active account overview and recent transactions.
+- Automatic monthly period and timezone updates.
+- Dashboard error handling and retry support.
 
 Transaction management has passed local build, unit test,
 static analysis, instrumented test and manual end-to-end
 validation.
+
+Financial dashboard validation includes 38 automated tests
+and 46 successful manual end-to-end checks covering financial
+accuracy, reactive updates, date handling, navigation,
+theme compatibility, persistence and offline behavior.
 
 Known limitations are documented in the technical debt
 register.

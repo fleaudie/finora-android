@@ -61,6 +61,7 @@ Implemented presentation features include:
 - Account management.
 - Category management.
 - Transaction management.
+- Financial dashboard.
 
 ViewModels expose immutable UI state through StateFlow.
 User interactions are represented as events and processed
@@ -94,6 +95,10 @@ Implemented responsibilities include:
 - Transaction validation and persistence orchestration.
 - Transaction deletion.
 - Account balance calculation and observation.
+- Currency-aware financial summary calculation.
+- Shared account balance calculation.
+- Reactive financial dashboard observation.
+- Monthly financial period observation.
 
 Financial business rules remain independent of Android
 framework components and persistence implementations.
@@ -230,6 +235,90 @@ Independent repository flows do not currently guarantee
 a single atomic database snapshot. This limitation is
 tracked in the technical debt register.
 
+## Financial Dashboard
+
+The financial dashboard provides a reactive overview of
+the user's financial position using locally persisted data.
+
+### Financial Summary Rules
+
+- Aggregate monetary values separately for each currency.
+- Never combine different currencies into a single balance.
+- Include archived accounts in total financial balances.
+- Display only active accounts in the dashboard account list.
+- Calculate monthly income and expenses using transaction
+  occurrence dates.
+- Exclude transfers from income, expenses and net cash flow.
+- Calculate net cash flow as monthly income minus expenses.
+- Use inclusive month start and exclusive month end boundaries.
+- Use BigInteger for intermediate financial calculations.
+- Represent unrepresentable monetary results as unavailable
+  rather than zero.
+- Display at most five recent transactions with deterministic
+  ordering.
+
+### Reactive Data Flow
+
+```mermaid
+flowchart TD
+    A[Account Repository] --> D[ObserveDashboardUseCase]
+    B[Transaction Repository] --> D
+    C[ObserveDashboardPeriodUseCase] --> D
+    D --> E[CalculateAccountBalancesUseCase]
+    E --> F[CalculateDashboardSummaryUseCase]
+    D --> F
+    F --> G[DashboardData]
+    G --> H[DashboardViewModel]
+    H --> I[DashboardScreen]
+```
+
+Account balance and dashboard summary calculations use
+the same observed transaction collection.
+
+Account and transaction repository flows remain independent
+and do not guarantee an atomic database snapshot.
+
+### Period Management
+
+Dashboard periods are represented using YearMonth and ZoneId.
+
+Period boundaries respect the device timezone and daylight
+saving time rules.
+
+The period observer detects month transitions and periodically
+checks for system timezone changes.
+
+Clock and timezone providers can be controlled in tests.
+
+### Presentation State
+
+DashboardViewModel exposes four UI states:
+
+- Loading
+- Empty
+- Content
+- Error
+
+The dashboard supports explicit retry after observation
+failures.
+
+Financial calculations execute on a background dispatcher.
+The computation dispatcher can be replaced during testing.
+
+The UI uses lifecycle-aware StateFlow collection and a
+single scrollable LazyColumn.
+
+Dashboard navigation reuses the existing top-level navigation
+behavior.
+
+### Persistence
+
+Dashboard summaries are derived from existing financial data.
+
+No additional database tables, persisted aggregate balances,
+schema migrations or external services are required.
+
+
 ## Dependency Injection
 
 Finora uses Hilt with KSP.
@@ -266,6 +355,24 @@ Transaction management validation includes 43 successful
 manual end-to-end checks covering financial calculations,
 input validation, filtering, navigation, persistence,
 offline behavior and theme compatibility.
+
+Financial dashboard validation includes:
+
+| Test coverage | Automated tests |
+|---|---:|
+| Financial summary calculations | 17 |
+| Dashboard period model | 4 |
+| Reactive dashboard observation | 6 |
+| Dashboard ViewModel | 7 |
+| Automatic period observation | 4 |
+| Total | 38 |
+
+All 46 manual dashboard end-to-end checks passed.
+
+The dashboard validation covers multi-currency calculations,
+reactive updates, archived account handling, transaction
+ordering, period boundaries, timezone changes, error recovery,
+navigation, persistence and offline behavior.
 
 ## Architecture Evolution
 

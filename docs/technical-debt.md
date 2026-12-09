@@ -83,6 +83,8 @@ resolved before production use.
 | TD-003 | Balance overflow prevention during writes | High | Open |
 | TD-004 | Reactive observation recovery after upstream failures | Medium | Open |
 | TD-005 | Deprecated Compose icon references | Low | Open |
+| TD-006 | Financial aggregation scalability | Medium | Open |
+| TD-007 | End-to-end monthly rollover test coverage | Low | Open |
 
 ### TD-001: KSP Snapshot Instability
 
@@ -98,6 +100,14 @@ Current workaround:
 Permanent resolution requires investigation of build tool
 compatibility and incremental processing behavior.
 
+The issue occurred again during financial dashboard
+development.
+
+Stopping Gradle daemons and cleaning project build outputs
+restored successful compilation and testing.
+
+The underlying cause remains unresolved.
+
 ### TD-002: Reactive Snapshot Consistency
 
 Account balances are calculated by combining independent
@@ -112,6 +122,15 @@ does not guarantee atomic snapshot consistency.
 Evaluate a consistent database-backed observation
 strategy before production use.
 
+Financial dashboard development introduced shared account
+balance calculation and reused the same transaction
+collection for dashboard financial summaries.
+
+This reduces calculation-level inconsistencies but does
+not guarantee atomic account and transaction snapshots.
+
+Status remains Open.
+
 ### TD-003: Balance Overflow Prevention
 
 BigInteger prevents intermediate arithmetic overflow.
@@ -125,6 +144,14 @@ all writes that could produce unrepresentable balances.
 Evaluate atomic financial validation during transaction
 and account writes before production use.
 
+Dashboard financial summaries also use BigInteger for
+intermediate arithmetic.
+
+Unrepresentable aggregate values are displayed as
+unavailable without terminating the dashboard observation.
+
+Write-time overflow prevention remains unresolved.
+
 ### TD-004: Observation Recovery
 
 ViewModels expose error states when repository observation
@@ -133,8 +160,16 @@ fails.
 Some upstream Flow failures terminate the active
 subscription without automatic recovery.
 
-Introduce an explicit retry or recovery strategy where
-appropriate.
+Financial dashboard development introduced explicit retry
+support in DashboardViewModel.
+
+Retry behavior is covered by automated tests, including
+successful recovery and repeated observation failures.
+
+Equivalent recovery behavior across other affected
+ViewModels remains to be evaluated.
+
+Status: In Progress.
 
 ### TD-005: Deprecated Compose Icons
 
@@ -143,6 +178,32 @@ Material icon references.
 
 Replace them with supported alternatives during UI
 maintenance and verify right-to-left layout behavior.
+
+### TD-006: Financial Aggregation Scalability
+
+Dashboard summaries and account balances are derived
+from observed financial records.
+
+Calculation and memory costs may increase with large
+transaction histories.
+
+Benchmark representative transaction volumes before
+introducing database-level aggregation, caching or
+incremental calculation strategies.
+
+No premature optimization is required.
+
+### TD-007: Monthly Rollover Test Coverage
+
+Automated tests verify monthly period transitions,
+year transitions and timezone changes.
+
+Financial summary tests verify monthly transaction
+filtering independently.
+
+An integration test that verifies automatic financial
+summary recalculation during a live month transition
+remains to be implemented.
 
 ## Repository Governance
 
