@@ -23,12 +23,18 @@ The project emphasizes maintainability, scalability, privacy, and a modern Andro
 - Reliable financial calculations.
 - Zero-cost development infrastructure.
 
-## Planned Features
+## Features
 
+- [x] Application design system and navigation
+- [x] Account management
+- [x] Category management
+- [x] Income and expense tracking
+- [x] Account-to-account transfers
+- [x] Transaction creation, editing and deletion
+- [x] Transaction history and filtering
+- [x] Automatic account balance calculation
+- [x] Offline financial data persistence
 - [ ] Financial dashboard
-- [ ] Income and expense tracking
-- [ ] Transaction management
-- [ ] Account management
 - [ ] Budget planning and tracking
 - [ ] Financial analytics and reports
 - [ ] Application settings
@@ -44,7 +50,6 @@ The project emphasizes maintainability, scalability, privacy, and a modern Andro
 | Architecture | Clean Architecture, MVVM, UDF |
 | Dependency Injection | Hilt |
 | Symbol Processing | KSP |
-| Local Database | Room (planned) |
 | Preferences | DataStore (planned) |
 | Build System | Gradle Kotlin DSL |
 | Dependency Management | Gradle Version Catalog |
@@ -52,6 +57,9 @@ The project emphasizes maintainability, scalability, privacy, and a modern Andro
 | Code Style | ktlint |
 | Testing | JUnit, AndroidX Test, Compose UI Test |
 | Continuous Integration | GitHub Actions |
+| Local Database | Room |
+| Navigation | Navigation Compose |
+| Asynchronous Programming | Kotlin Coroutines, Flow |
 
 ## Project Structure
 
@@ -104,6 +112,21 @@ The project uses the Gradle Wrapper. A separate Gradle installation is not requi
 ## Build and Quality Checks
 
 Run the following commands from the project root.
+### Instrumented Tests
+
+Run with a connected Android device or emulator.
+
+Windows:
+
+```powershell
+.\gradlew.bat connectedDebugAndroidTest
+```
+
+Linux / macOS:
+
+```bash
+./gradlew connectedDebugAndroidTest
+```
 
 ### Windows
 
@@ -146,10 +169,11 @@ The pipeline verifies:
 - Centralized dependency version management.
 - Automated testing and static analysis.
 - Conventional Commits.
-- GitHub Flow.
-- Pull request-based integration.
 - Architecture Decision Records.
 - Technical debt tracking.
+- Incremental development with logical commits.
+- Local validation and self-review before pushing changes.
+- Automated continuous integration.
 
 ## Documentation
 
@@ -161,19 +185,32 @@ The pipeline verifies:
 
 ## Project Status
 
-**Current phase: Project Foundation**
+**Current phase: Core Financial Features**
 
-Finora is under active development and is not yet ready for production use.
+Finora is under active development and is not yet ready
+for production use.
 
-The initial foundation includes:
+Implemented functionality includes:
 
-- Modular Gradle project structure.
-- Centralized dependency management.
-- Hilt dependency injection.
-- Initial domain models and use cases.
-- Unit testing infrastructure.
-- Static analysis and code style tools.
-- Automated CI pipeline.
+- Modular Android architecture.
+- Material 3 design system and application navigation.
+- Account creation, editing and archiving.
+- Category management with predefined categories.
+- Income, expense and transfer management.
+- Transaction history with combined filters.
+- Reactive account balance calculation.
+- Currency-aware monetary input and formatting.
+- Room persistence with schema version 3.
+- Non-destructive database migrations.
+- Automated unit and integration testing.
+- GitHub Actions continuous integration.
+
+Transaction management has passed local build, unit test,
+static analysis, instrumented test and manual end-to-end
+validation.
+
+Known limitations are documented in the technical debt
+register.
 
 ## License
 

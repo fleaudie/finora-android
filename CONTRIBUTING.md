@@ -34,48 +34,37 @@ Do not commit machine-specific configuration files.
 
 ## 3. Git Workflow
 
-Finora follows GitHub Flow.
+Finora uses an incremental solo development workflow.
 
-1. Select an approved task.
-2. Synchronize the main branch.
-3. Create a dedicated task branch.
-4. Implement the required changes.
-5. Write or update relevant tests.
-6. Run local validation checks.
-7. Push the task branch.
-8. Open a pull request.
-9. Review and validate the changes.
-10. Squash and merge into main.
-11. Delete the completed task branch.
+1. Synchronize the local main branch.
+2. Implement a logical feature or improvement.
+3. Write or update relevant tests.
+4. Run applicable local validation checks.
+5. Review the changes and documentation.
+6. Create a Conventional Commit.
+7. Push the changes to GitHub.
+8. Verify GitHub Actions results.
 
-Direct commits to main are not permitted during
-normal development.
+Direct commits to main are permitted during solo
+development.
+
+Feature branches and pull requests may be used when
+additional isolation or review is beneficial.
 
 ## 4. Branch Naming Convention
 
-Use the following format:
+When a separate branch is needed, use:
 
-    <type>/<task-id>-<short-description>
-
-Supported branch types:
-
-| Type | Purpose |
-| --- | --- |
-| feature | New functionality |
-| fix | Bug fixes |
-| refactor | Code restructuring |
-| chore | Project maintenance |
-| docs | Documentation |
-| test | Test-related changes |
-| hotfix | Urgent fixes |
+    <type>/<short-description>
 
 Examples:
 
-- feature/FIN-020-add-transaction
-- fix/FIN-025-balance-calculation
-- refactor/FIN-032-transaction-repository
-- chore/FIN-003-version-catalog
-- docs/FIN-008-project-documentation
+- feature/budget-management
+- fix/balance-calculation
+- refactor/transaction-repository
+- docs/update-architecture
+
+Task identifiers are not required.
 
 ## 5. Commit Message Convention
 
@@ -118,32 +107,26 @@ Commit messages should:
 
 ## 6. Pull Request Requirements
 
-Every pull request must:
+Pull requests are optional during solo development.
 
-- Have a clear Conventional Commit-style title.
-- Reference the relevant task or issue.
-- Explain the purpose of the changes.
-- Include testing and validation results.
-- Include screenshots for relevant UI changes.
-- Identify known limitations or risks.
-- Avoid unrelated changes.
-- Satisfy the task acceptance criteria.
+When used, a pull request should include:
 
-Pull requests must be reviewed before merging.
+- A clear description of the changes.
+- Relevant testing and validation results.
+- Screenshots for significant UI changes.
+- Known limitations or risks.
 
-During solo development, a documented self-review
-is required when an independent reviewer is unavailable.
+Review and resolve relevant findings before merging.
 
-## 7. Merge Strategy
+## 7. Integration Strategy
 
-Squash merging is the standard merge strategy.
-
-- Keep the main branch history linear.
+- Keep main stable and buildable.
+- Use logical Conventional Commits.
 - Do not force-push to main.
 - Do not delete the main branch.
-- Delete completed task branches after merging.
-- Resolve relevant review findings before merging.
-- Synchronize the local main branch after merging.
+- Prefer squash merging when using feature branches.
+- Remove completed temporary branches.
+- Verify CI results after integration.
 
 ## 8. Code Quality
 
@@ -169,7 +152,7 @@ Relevant changes must include appropriate tests.
 
 ### Local Validation
 
-Before opening a pull request, run the applicable checks from the project root.
+Before committing and pushing implementation changes, run the applicable checks from the project root.
 
 On Linux and macOS:
 
@@ -209,7 +192,10 @@ CI is triggered by:
 - Pushes to main.
 - Manual workflow dispatches.
 
-All configured CI checks must pass before merging a pull request.
+All configured CI checks must pass after integration.
+
+CI failures must be investigated and resolved before
+continuing feature development.
 
 Documentation-only changes may mark local build and test checks as not applicable with a clear explanation. Automated CI checks remain mandatory.
 
@@ -231,16 +217,17 @@ Use synthetic data for development and testing.
 
 ## 11. Definition of Done
 
-A task is considered complete when:
+A feature or improvement is considered complete when:
 
-- Acceptance criteria are satisfied.
+- Intended functionality is implemented.
 - Implementation follows project standards.
 - Relevant tests are added or updated.
-- Applicable build and quality checks pass.
+- Applicable local quality checks pass.
 - Review findings are resolved.
 - Documentation is updated where necessary.
-- The pull request is merged.
-- The associated task status is updated.
+- Known limitations are recorded.
+- Changes are committed and pushed.
+- GitHub Actions checks pass.
 - No unresolved critical defects remain.
 
 ## 12. Repository Protection

@@ -2,8 +2,10 @@ package com.fleaudie.finora.data.di
 
 import com.fleaudie.finora.data.repository.AccountRepositoryImpl
 import com.fleaudie.finora.data.repository.CategoryRepositoryImpl
+import com.fleaudie.finora.data.repository.TransactionRepositoryImpl
 import com.fleaudie.finora.domain.repository.AccountRepository
 import com.fleaudie.finora.domain.repository.CategoryRepository
+import com.fleaudie.finora.domain.repository.TransactionRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -20,4 +22,8 @@ internal abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindCategoryRepository(implementation: CategoryRepositoryImpl): CategoryRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindTransactionRepository(implementation: TransactionRepositoryImpl): TransactionRepository
 }

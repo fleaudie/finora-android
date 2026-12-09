@@ -1,60 +1,74 @@
-# ADR-002: Branch Protection and Manual Governance
+# ADR-002: Repository Governance
 
 ## Status
 
-Accepted
+Accepted (Revised)
 
 ## Context
 
-Finora uses a private GitHub repository under the GitHub Free plan.
+Finora is developed as a solo Android engineering
+portfolio project.
 
-Technical enforcement of branch protection rules is limited by the current repository visibility and subscription plan.
+Repository governance must preserve engineering quality
+without unnecessary administrative overhead or paid
+infrastructure.
 
-The project must maintain professional engineering governance without requiring paid infrastructure.
+The initial task-based GitHub Flow workflow has been
+replaced with incremental solo development.
 
 ## Decision
 
-- Use main as the default branch.
-- Follow GitHub Flow.
-- Use dedicated task branches.
-- Prohibit direct commits to main during normal development.
-- Require pull requests for task integration.
-- Require documented self-review when an independent reviewer is unavailable.
-- Require successful configured CI checks before merging.
-- Use squash merging as the standard merge strategy.
-- Keep automatic merging disabled.
-- Delete completed head branches after merging.
-- Apply branch protection requirements through documented manual governance when technical enforcement is unavailable.
+- Use main as the default development branch.
+- Allow direct commits to main during solo development.
+- Organize development around logical product features.
+- Use Conventional Commits.
+- Review changes before committing.
+- Run applicable local quality checks before pushing.
+- Verify GitHub Actions results after pushing.
+- Resolve CI failures before continuing development.
+- Keep main stable and buildable.
+- Use feature branches and pull requests when appropriate.
+- Do not require task identifiers, sprint administration
+  or GitHub Project Boards.
+- Do not force-push to main.
+- Preserve zero-cost development infrastructure.
 
 ## Rationale
 
-Manual governance allows the project to preserve engineering discipline without introducing subscription costs.
-
-Automated CI provides technical validation, while documented review procedures provide process-level control.
+The revised workflow reduces administrative overhead
+while preserving automated validation, traceable commits,
+technical documentation and engineering discipline.
 
 ## Consequences
 
 ### Positive
 
+- Faster incremental development.
+- Reduced administrative overhead.
+- Traceable Git history.
+- Continued automated quality verification.
 - Zero-cost repository governance.
-- Consistent development workflow.
-- Linear main branch history.
-- Traceable changes through issues and pull requests.
-- Automated quality verification.
 
 ### Trade-offs
 
-- Manual compliance is required.
-- Branch protection requirements are not fully enforced by GitHub.
-- Successful CI checks must be verified before merging.
+- Local validation and self-review depend on manual
+  compliance.
+- Remote CI validation occurs after direct pushes.
+- Independent review is not guaranteed during solo
+  development.
 
 ## Known Limitation
 
-This limitation is tracked as SG-001 in the technical debt register.
+Branch protection enforcement remains dependent on
+repository visibility and GitHub plan capabilities.
+
+This limitation is tracked as SG-001.
 
 ## Review Conditions
 
-Reevaluate this decision if repository visibility, collaboration requirements, or GitHub Free capabilities change.
+Reevaluate this decision when introducing collaborators,
+production release workflows or additional repository
+governance requirements.
 
 ## Related Documents
 

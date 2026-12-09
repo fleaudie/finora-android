@@ -52,70 +52,220 @@ graph TD
 
 ## Presentation Layer
 
-The presentation layer will use Jetpack Compose, Material 3, ViewModels and Unidirectional Data Flow.
+The presentation layer uses Jetpack Compose, Material 3,
+ViewModels and Unidirectional Data Flow.
 
-The intended interaction flow is:
+Implemented presentation features include:
+
+- Application navigation and shared design system.
+- Account management.
+- Category management.
+- Transaction management.
+
+ViewModels expose immutable UI state through StateFlow.
+User interactions are represented as events and processed
+by ViewModels or dedicated state reducers.
+
+Composable screens collect state using lifecycle-aware
+collection.
 
 ```mermaid
 flowchart LR
-    UI[Compose UI] -->|User Action| VM[ViewModel]
+    UI[Compose UI] -->|User Event| VM[ViewModel]
     VM --> UC[Use Case]
     UC --> REPO[Repository Contract]
-    REPO -->|Result| UC
+    REPO -->|Flow or Result| UC
     UC --> VM
-    VM -->|UI State| UI
+    VM -->|StateFlow| UI
 ```
 
-This represents the intended feature architecture. Feature-specific ViewModels and repositories will be implemented in subsequent development tasks.
+Presentation components do not access Room directly.
 
 ## Domain Layer
 
-The domain layer contains application business rules and use cases.
+The domain layer contains business rules, repository
+contracts and application use cases.
 
-Initial implementation:
+Implemented responsibilities include:
 
-- AddMoneyUseCase
-- Unit tests for financial addition behavior
+- Monetary calculations.
+- Account management.
+- Category management and initialization.
+- Transaction validation and persistence orchestration.
+- Transaction deletion.
+- Account balance calculation and observation.
 
-Business rules must remain independent of Android framework components and persistence implementations.
+Financial business rules remain independent of Android
+framework components and persistence implementations.
 
 ## Data Layer
 
-The data layer is responsible for implementing repository contracts and managing data sources.
+The data layer implements repository contracts using
+Room for structured local financial data.
 
-Planned persistence technologies:
+### Database
 
-- Room for structured local financial data.
-- DataStore for application preferences.
+The current Room database schema version is 3.
 
-Persistence implementations have not yet been introduced.
+| Table | Responsibility |
+|---|---|
+| accounts | Account metadata and opening balances |
+| categories | Income and expense categories |
+| transactions | Income, expense and transfer records |
+
+### Schema Evolution
+
+| Version | Description |
+|---|---|
+| 1 | Initial account persistence |
+| 2 | Category persistence |
+| 3 | Transaction persistence and relationships |
+
+Supported migration paths include:
+
+- Version 1 to version 2.
+- Version 2 to version 3.
+- Version 1 to version 3 through chained migrations.
+
+Migration tests verify schema compatibility and existing
+data preservation.
+
+### Data Integrity
+
+- Transactions reference existing accounts and categories.
+- Foreign keys protect historical financial relationships.
+- Archived accounts and categories remain available to
+  historical transactions.
+- Repository-level relational validation and writes execute
+  within Room transactions.
+- Account currency changes are rejected while related
+  transactions exist.
+- Transfer records reference both source and destination
+  accounts.
+
+DataStore remains planned for application preferences.
 
 ## Shared Models
 
-The core model module contains shared models and financial value objects.
+The core model module contains platform-independent
+models and financial value objects.
 
-The initial Money model provides a foundation for monetary calculations.
+Implemented models include:
 
-Currency validation and currency-specific decimal precision are tracked as technical debt.
+- Money
+- Account
+- AccountType
+- AccountBalance
+- Category
+- CategoryType
+- CategoryIcon
+- CategoryColor
+- Transaction
+- TransactionType
+
+Money stores monetary amounts as integer minor units
+using Long and an explicit currency code.
+
+Floating-point arithmetic is not used for financial
+balance calculations.
+
+## Transaction Architecture
+
+Finora supports three transaction types:
+
+| Type | Source effect | Destination effect | Category |
+|---|---|---|---|
+| Income | Increase | None | Required |
+| Expense | Decrease | None | Required |
+| Transfer | Decrease | Increase | Not applicable |
+
+Transaction amounts must be positive.
+
+Transfers are represented by a single transaction record.
+Source and destination accounts must be different and
+use the same currency.
+
+Cross-currency transfers and exchange-rate conversion
+are not currently supported.
+
+See [ADR-003](adr/0003-transaction-and-balance-model.md).
+
+## Account Balance Calculation
+
+Account balances are derived from opening balances and
+related transactions.
+
+```text
+Current balance =
+    Opening balance
+    + Income
+    - Expenses
+    + Incoming transfers
+    - Outgoing transfers
+```
+
+Current balances are not persisted as independent values.
+
+BigInteger is used for intermediate calculations to
+prevent arithmetic overflow.
+
+Results are converted to Long using exact conversion.
+
+When a balance cannot be represented or validated, it is
+reported as unavailable rather than displaying an
+incorrect financial value.
+
+Account and transaction changes trigger reactive balance
+recalculation through Kotlin Flow.
+
+Aggregate balances are grouped by currency. Different
+currencies are never added together without conversion.
+
+A currency total is unavailable when any included
+account balance cannot be calculated.
+
+Archived accounts are excluded from active account totals.
+
+Independent repository flows do not currently guarantee
+a single atomic database snapshot. This limitation is
+tracked in the technical debt register.
 
 ## Dependency Injection
 
-Finora uses Hilt with KSP for dependency injection.
+Finora uses Hilt with KSP.
 
 The application module acts as the composition root.
 
-Initial implementation:
+Dependency injection includes:
 
-- FinoraApplication
-- UseCaseModule
-- AddMoneyUseCase dependency provision
+- Application initialization.
+- Room database and DAO provision.
+- Repository contract bindings.
+- Domain use case provision.
+- ViewModel dependency injection.
 
 ## Testing Strategy
 
-- Unit tests for domain logic and financial models.
-- Repository tests when persistence is introduced.
-- ViewModel tests when presentation logic is introduced.
-- Instrumented and Compose UI tests where appropriate.
+The project uses multiple testing levels:
+
+| Level | Coverage |
+|---|---|
+| Model tests | Financial model invariants |
+| Domain tests | Validation and balance calculations |
+| ViewModel tests | State transitions and user actions |
+| Form tests | Input validation and model conversion |
+| Filter tests | Transaction matching and date ranges |
+| DAO tests | Room queries and persistence |
+| Repository integration tests | Relational and currency integrity |
+| Migration tests | Database schema evolution |
+| Manual end-to-end tests | User workflows and UI behavior |
+
+Automated tests use synthetic financial data.
+
+Transaction management validation includes 43 successful
+manual end-to-end checks covering financial calculations,
+input validation, filtering, navigation, persistence,
+offline behavior and theme compatibility.
 
 ## Architecture Evolution
 

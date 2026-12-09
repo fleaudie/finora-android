@@ -33,4 +33,69 @@ internal object DatabaseMigrations {
                 )
             }
         }
+
+    val MIGRATION_2_3 =
+        object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS transactions (
+                        id TEXT NOT NULL,
+                        type TEXT NOT NULL,
+                        amount_minor_units INTEGER NOT NULL,
+                        currency_code TEXT NOT NULL,
+                        account_id TEXT NOT NULL,
+                        category_id TEXT,
+                        destination_account_id TEXT,
+                        note TEXT NOT NULL,
+                        occurred_at INTEGER NOT NULL,
+                        created_at INTEGER NOT NULL,
+                        updated_at INTEGER NOT NULL,
+                        PRIMARY KEY(id),
+                        FOREIGN KEY(account_id)
+                            REFERENCES accounts(id)
+                            ON UPDATE NO ACTION ON DELETE RESTRICT,
+                        FOREIGN KEY(destination_account_id)
+                            REFERENCES accounts(id)
+                            ON UPDATE NO ACTION ON DELETE RESTRICT,
+                        FOREIGN KEY(category_id)
+                            REFERENCES categories(id)
+                            ON UPDATE NO ACTION ON DELETE RESTRICT
+                    )
+                    """.trimIndent(),
+                )
+
+                db.execSQL(
+                    """
+                    CREATE INDEX IF NOT EXISTS
+                        index_transactions_account_id
+                    ON transactions (account_id)
+                    """.trimIndent(),
+                )
+
+                db.execSQL(
+                    """
+                    CREATE INDEX IF NOT EXISTS
+                        index_transactions_destination_account_id
+                    ON transactions (destination_account_id)
+                    """.trimIndent(),
+                )
+
+                db.execSQL(
+                    """
+                    CREATE INDEX IF NOT EXISTS
+                        index_transactions_category_id
+                    ON transactions (category_id)
+                    """.trimIndent(),
+                )
+
+                db.execSQL(
+                    """
+                    CREATE INDEX IF NOT EXISTS
+                        index_transactions_occurred_at
+                    ON transactions (occurred_at)
+                    """.trimIndent(),
+                )
+            }
+        }
 }

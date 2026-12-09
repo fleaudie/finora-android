@@ -152,7 +152,7 @@ private fun AccountsList(
     ) {
         item {
             AccountBalanceCard(
-                accounts = state.activeAccounts,
+                accountBalances = state.accountBalances,
             )
         }
 
@@ -178,6 +178,7 @@ private fun AccountsList(
         ) { account ->
             AccountCard(
                 account = account,
+                currentBalance = state.currentBalanceFor(account.id),
                 onClick = {
                     viewModel.openEditForm(account)
                 },

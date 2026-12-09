@@ -37,15 +37,28 @@ Technical debt must remain visible, traceable, and subject to periodic review.
 
 | ID | Description | Status |
 |---|---|---|
-| FIN-004-TD001 | ISO 4217 currency validation | Open |
-| FIN-004-TD002 | Currency-specific decimal precision | Open |
+| FIN-004-TD001 | ISO 4217 currency validation | In Progress |
+| FIN-004-TD002 | Currency-specific decimal precision | In Progress |
 
 ### Resolution Notes
 
-- TD001: Introduce appropriate currency code validation.
-- TD002: Define monetary precision and rounding rules for supported currencies.
+- TD001: Account and transaction use cases perform currency
+  validation using java.util.Currency. Transaction validation
+  rejects currencies without supported fractional precision.
+  Centralized validation across all monetary entry points
+  remains incomplete.
 
-These items must be evaluated before introducing production financial transaction functionality.
+- TD002: Money uses integer minor units. Monetary input and
+  formatting respect currency-specific fractional digits.
+  Unsupported precision is rejected rather than silently
+  rounded. Comprehensive monetary policy and future
+  conversion rounding rules remain to be defined.
+
+Both items have been partially addressed during core
+financial feature development.
+
+Remaining financial correctness requirements must be
+resolved before production use.
 
 ## FIN-006 — Code Quality
 
@@ -61,26 +74,98 @@ These items must be evaluated before introducing production financial transactio
 - Investigate Gradle deprecation warnings before upgrading to Gradle 10.
 - Verify JVM compatibility when updating build tools and dependencies.
 
+## Core Financial Features
+
+| ID | Description | Priority | Status |
+|---|---|---|---|
+| TD-001 | KSP incremental compilation snapshot instability | Medium | Open |
+| TD-002 | Non-atomic account and transaction Flow snapshots | High | Open |
+| TD-003 | Balance overflow prevention during writes | High | Open |
+| TD-004 | Reactive observation recovery after upstream failures | Medium | Open |
+| TD-005 | Deprecated Compose icon references | Low | Open |
+
+### TD-001: KSP Snapshot Instability
+
+Incremental compilation occasionally fails because
+classpath snapshot records become inconsistent.
+
+Current workaround:
+
+1. Stop Gradle daemons.
+2. Clean project build outputs.
+3. Rebuild without configuration cache and build cache.
+
+Permanent resolution requires investigation of build tool
+compatibility and incremental processing behavior.
+
+### TD-002: Reactive Snapshot Consistency
+
+Account balances are calculated by combining independent
+account and transaction repository flows.
+
+Concurrent updates may temporarily expose data from
+different database snapshots.
+
+Calculation failures are isolated per account, but this
+does not guarantee atomic snapshot consistency.
+
+Evaluate a consistent database-backed observation
+strategy before production use.
+
+### TD-003: Balance Overflow Prevention
+
+BigInteger prevents intermediate arithmetic overflow.
+
+Results outside Long limits are reported as unavailable,
+and the observation flow remains operational.
+
+However, persistence operations do not currently prevent
+all writes that could produce unrepresentable balances.
+
+Evaluate atomic financial validation during transaction
+and account writes before production use.
+
+### TD-004: Observation Recovery
+
+ViewModels expose error states when repository observation
+fails.
+
+Some upstream Flow failures terminate the active
+subscription without automatic recovery.
+
+Introduce an explicit retry or recovery strategy where
+appropriate.
+
+### TD-005: Deprecated Compose Icons
+
+Some category icons use deprecated non-auto-mirrored
+Material icon references.
+
+Replace them with supported alternatives during UI
+maintenance and verify right-to-left layout behavior.
+
 ## Repository Governance
 
 | ID | Description | Status |
 |---|---|---|
 | SG-001 | Branch protection enforcement is limited by the current GitHub plan and repository visibility | Accepted |
 
-Manual governance remains mandatory.
+Manual validation and self-review remain mandatory under
+the revised solo development workflow.
 
 See [ADR-002](adr/0002-branch-protection-and-governance.md).
 
 ## Technical Debt Management Policy
 
 - Record newly identified technical debt.
-- Preserve existing identifiers.
+- Preserve historical technical debt identifiers.
 - Document the reason for deferring improvements.
-- Review technical debt during sprint closure and planning.
+- Review technical debt at meaningful feature milestones.
 - Resolve financial correctness and security risks before production use.
 - Do not introduce paid dependencies solely to resolve technical debt.
 - Update the register when an item is resolved.
-- Reference the relevant issue or pull request when available.
+- Reference relevant commits, issues or pull requests
+  when available.
 
 ## Resolved Items
 

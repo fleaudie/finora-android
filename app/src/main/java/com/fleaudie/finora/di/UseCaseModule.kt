@@ -2,9 +2,14 @@ package com.fleaudie.finora.di
 
 import com.fleaudie.finora.domain.repository.AccountRepository
 import com.fleaudie.finora.domain.repository.CategoryRepository
+import com.fleaudie.finora.domain.repository.TransactionRepository
+import com.fleaudie.finora.domain.usecase.CalculateAccountBalanceUseCase
+import com.fleaudie.finora.domain.usecase.DeleteTransactionUseCase
 import com.fleaudie.finora.domain.usecase.InitializeCategoriesUseCase
+import com.fleaudie.finora.domain.usecase.ObserveAccountBalancesUseCase
 import com.fleaudie.finora.domain.usecase.SaveAccountUseCase
 import com.fleaudie.finora.domain.usecase.SaveCategoryUseCase
+import com.fleaudie.finora.domain.usecase.SaveTransactionUseCase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -23,4 +28,35 @@ object UseCaseModule {
     @Provides
     fun provideSaveCategoryUseCase(repository: CategoryRepository): SaveCategoryUseCase =
         SaveCategoryUseCase(repository)
+
+    @Provides
+    fun provideSaveTransactionUseCase(
+        repository: TransactionRepository,
+        accountRepository: AccountRepository,
+        categoryRepository: CategoryRepository,
+    ): SaveTransactionUseCase =
+        SaveTransactionUseCase(
+            repository = repository,
+            accountRepository = accountRepository,
+            categoryRepository = categoryRepository,
+        )
+
+    @Provides
+    fun provideDeleteTransactionUseCase(repository: TransactionRepository): DeleteTransactionUseCase =
+        DeleteTransactionUseCase(repository)
+
+    @Provides
+    fun provideCalculateAccountBalanceUseCase(): CalculateAccountBalanceUseCase = CalculateAccountBalanceUseCase()
+
+    @Provides
+    fun provideObserveAccountBalancesUseCase(
+        accountRepository: AccountRepository,
+        transactionRepository: TransactionRepository,
+        calculateAccountBalanceUseCase: CalculateAccountBalanceUseCase,
+    ): ObserveAccountBalancesUseCase =
+        ObserveAccountBalancesUseCase(
+            accountRepository = accountRepository,
+            transactionRepository = transactionRepository,
+            calculateAccountBalanceUseCase = calculateAccountBalanceUseCase,
+        )
 }

@@ -2,7 +2,8 @@
 
 ## Overview
 
-This document defines the approved technology baseline for Finora at the Project Foundation stage.
+This document defines the approved technology baseline
+for Finora and its implemented core financial features.
 
 Dependency versions are centrally managed through the Gradle Version Catalog.
 
@@ -50,6 +51,8 @@ The Android SDK package identifier differs from the numeric API level used in th
 | AndroidX Activity Compose | 1.13.0 |
 | Jetpack Compose BOM | 2026.02.01 |
 | Material 3 | Managed by Compose BOM |
+| Navigation Compose | 2.9.0 |
+| AndroidX Hilt | 1.3.0 |
 
 ## Dependency Injection
 
@@ -86,14 +89,39 @@ The Android SDK package identifier differs from the numeric API level used in th
 | Repository Permissions | contents: read |
 | Concurrent Runs | Cancel superseded runs |
 
+## Local Persistence
+
+| Component | Version |
+|---|---|
+| Room | 2.8.4 |
+| Database Schema | 3 |
+| Room Symbol Processing | KSP |
+
+Room is used for account, category and transaction
+persistence.
+
+Database migrations preserve existing financial data.
+
+## Asynchronous Programming
+
+| Component | Version |
+|---|---|
+| Kotlin Coroutines | 1.10.2 |
+| Kotlin Coroutines Test | 1.10.2 |
+
+Coroutines and Flow are used for asynchronous repository
+operations, reactive state and lifecycle-aware
+presentation.
+
 ## Planned Technologies
 
-The following technologies are part of the product architecture but are not yet included in the dependency baseline:
+- DataStore for application preferences.
 
-- Room
-- DataStore
+Additional technologies will be evaluated when required
+by product functionality.
 
-Their versions will be selected and validated when their implementation tasks begin.
+All selections must remain compatible with the project's
+zero-cost development requirements.
 
 ## Dependency Management Policy
 

@@ -14,19 +14,22 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.fleaudie.finora.R
-import com.fleaudie.finora.core.model.Account
+import com.fleaudie.finora.core.model.AccountBalance
 import com.fleaudie.finora.core.model.Money
 import com.fleaudie.finora.ui.util.MoneyFormatter
+import java.math.BigInteger
 
 @Composable
 internal fun AccountBalanceCard(
-    accounts: List<Account>,
+    accountBalances: List<AccountBalance>,
     modifier: Modifier = Modifier,
 ) {
+    val activeBalances =
+        accountBalances.filterNot { it.account.isArchived }
+
     val totals =
-        accounts
-            .filterNot { it.isArchived }
-            .groupBy { it.openingBalance.currencyCode }
+        activeBalances
+            .groupBy { it.account.openingBalance.currencyCode }
             .toSortedMap()
 
     Card(
@@ -57,11 +60,11 @@ internal fun AccountBalanceCard(
             totals.forEach { (currency, items) ->
                 CurrencyTotal(
                     currency = currency,
-                    accounts = items,
+                    accountBalances = items,
                 )
             }
 
-            val count = accounts.count { !it.isArchived }
+            val count = activeBalances.size
 
             Text(
                 text =
@@ -79,27 +82,38 @@ internal fun AccountBalanceCard(
 @Composable
 private fun CurrencyTotal(
     currency: String,
-    accounts: List<Account>,
+    accountBalances: List<AccountBalance>,
 ) {
-    val total =
-        runCatching {
-            accounts.fold(0L) { sum, account ->
-                Math.addExact(
-                    sum,
-                    account.openingBalance.amountInMinorUnits,
-                )
-            }
-        }.getOrNull()
+    val total = calculateCurrencyTotal(accountBalances)
 
     val formatted =
         if (total != null) {
             MoneyFormatter.format(Money(total, currency))
         } else {
-            stringResource(R.string.account_balance_unavailable)
+            "$currency · ${stringResource(R.string.account_balance_unavailable)}"
         }
 
     Text(
         text = formatted,
         style = MaterialTheme.typography.headlineLarge,
     )
+}
+
+private fun calculateCurrencyTotal(accountBalances: List<AccountBalance>): Long? {
+    if (accountBalances.any { it.currentBalance == null }) {
+        return null
+    }
+
+    return try {
+        accountBalances
+            .fold(BigInteger.ZERO) { sum, item ->
+                sum.add(
+                    BigInteger.valueOf(
+                        requireNotNull(item.currentBalance).amountInMinorUnits,
+                    ),
+                )
+            }.longValueExact()
+    } catch (_: ArithmeticException) {
+        null
+    }
 }

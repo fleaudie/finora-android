@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fleaudie.finora.core.model.Account
 import com.fleaudie.finora.domain.repository.AccountRepository
+import com.fleaudie.finora.domain.usecase.ObserveAccountBalancesUseCase
 import com.fleaudie.finora.domain.usecase.SaveAccountUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
@@ -20,6 +21,7 @@ class AccountsViewModel
     constructor(
         private val repository: AccountRepository,
         private val saveAccountUseCase: SaveAccountUseCase,
+        private val observeAccountBalancesUseCase: ObserveAccountBalancesUseCase,
     ) : ViewModel() {
         private val _uiState = MutableStateFlow(AccountsUiState())
         val uiState = _uiState.asStateFlow()
@@ -35,8 +37,7 @@ class AccountsViewModel
 
         private fun observeAccounts() {
             viewModelScope.launch {
-                repository
-                    .observeAccounts()
+                observeAccountBalancesUseCase()
                     .catch {
                         _uiState.update { state ->
                             state.copy(
@@ -44,12 +45,11 @@ class AccountsViewModel
                                 hasError = true,
                             )
                         }
-                    }.collect { accounts ->
+                    }.collect { accountBalances ->
                         _uiState.update {
                             it.copy(
-                                accounts = accounts,
+                                accountBalances = accountBalances,
                                 isLoading = false,
-                                hasError = false,
                             )
                         }
                     }

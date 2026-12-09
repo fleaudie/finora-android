@@ -19,7 +19,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.fleaudie.finora.R
 import com.fleaudie.finora.core.model.Account
+import com.fleaudie.finora.core.model.Money
 import com.fleaudie.finora.feature.accounts.icon
 import com.fleaudie.finora.feature.accounts.labelRes
 import com.fleaudie.finora.ui.util.MoneyFormatter
@@ -27,6 +29,7 @@ import com.fleaudie.finora.ui.util.MoneyFormatter
 @Composable
 internal fun AccountCard(
     account: Account,
+    currentBalance: Money?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -64,7 +67,10 @@ internal fun AccountCard(
                 )
             }
 
-            AccountAmount(account)
+            AccountAmount(
+                account = account,
+                currentBalance = currentBalance,
+            )
         }
     }
 }
@@ -87,26 +93,26 @@ private fun AccountIcon(account: Account) {
 }
 
 @Composable
-private fun AccountAmount(account: Account) {
-    Column(
-        horizontalAlignment = Alignment.End,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Text(
-            text = MoneyFormatter.format(account.openingBalance),
-            style = MaterialTheme.typography.titleSmall,
-            color =
-                if (account.openingBalance.amountInMinorUnits < 0) {
-                    MaterialTheme.colorScheme.error
-                } else {
-                    MaterialTheme.colorScheme.onSurface
-                },
-        )
+private fun AccountAmount(
+    account: Account,
+    currentBalance: Money?,
+) {
+    Text(
+        text =
+            currentBalance?.let { MoneyFormatter.format(it) }
+                ?: stringResource(R.string.account_balance_unavailable),
+        style = MaterialTheme.typography.titleSmall,
+        color =
+            if (account.openingBalance.amountInMinorUnits < 0) {
+                MaterialTheme.colorScheme.error
+            } else {
+                MaterialTheme.colorScheme.onSurface
+            },
+    )
 
-        Text(
-            text = account.openingBalance.currencyCode,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
+    Text(
+        text = account.openingBalance.currencyCode,
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }

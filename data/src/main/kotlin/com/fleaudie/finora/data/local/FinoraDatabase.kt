@@ -4,19 +4,24 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import com.fleaudie.finora.data.local.dao.AccountDao
 import com.fleaudie.finora.data.local.dao.CategoryDao
+import com.fleaudie.finora.data.local.dao.TransactionDao
 import com.fleaudie.finora.data.local.entity.AccountEntity
 import com.fleaudie.finora.data.local.entity.CategoryEntity
+import com.fleaudie.finora.data.local.entity.TransactionEntity
 
 @Database(
     entities = [
         AccountEntity::class,
         CategoryEntity::class,
+        TransactionEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 abstract class FinoraDatabase : RoomDatabase() {
     abstract fun accountDao(): AccountDao
 
     abstract fun categoryDao(): CategoryDao
+
+    abstract fun transactionDao(): TransactionDao
 }

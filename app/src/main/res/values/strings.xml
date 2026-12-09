@@ -10,7 +10,7 @@
     <string name="dashboard_description">Your financial overview</string>
 
     <string name="transactions_title">Transactions</string>
-    <string name="transactions_description">Track your income and expenses</string>
+    <string name="transactions_description">Track your income, expenses and transfers</string>
 
     <string name="accounts_title">Accounts</string>
     <string name="accounts_description">Manage your financial accounts</string>
@@ -30,7 +30,7 @@
     <string name="account_type">Account type</string>
     <string name="account_currency">Currency</string>
     <string name="account_opening_balance">Opening balance</string>
-    <string name="account_total_balance">Total opening balance</string>
+    <string name="account_total_balance">Total balance</string>
     <string name="account_active">Active</string>
     <string name="account_archived">Archived</string>
     <string name="account_archive">Archive account</string>
@@ -123,4 +123,69 @@
     <string name="category_color_red">Red</string>
     <string name="category_color_teal">Teal</string>
     <string name="category_color_gray">Gray</string>
+
+    <!-- Transaction Management -->
+    <string name="transaction_income">Income</string>
+    <string name="transaction_expense">Expense</string>
+    <string name="transaction_transfer">Transfer</string>
+
+    <string name="transaction_empty_title">No transactions yet</string>
+    <string name="transaction_empty_description">Record your first income, expense or transfer to start tracking your finances.</string>
+
+    <string name="transaction_no_results">No matching transactions</string>
+    <string name="transaction_no_results_description">Try changing or clearing your filters.</string>
+    <string name="transaction_clear_filters">Clear filters</string>
+
+    <string name="transaction_unknown_account">Unknown account</string>
+    <string name="transaction_account_route">%1$s → %2$s</string>
+
+    <string name="transaction_operation_error">Unable to complete the transaction operation. Please try again.</string>
+
+    <!-- Transaction Form -->
+    <string name="transaction_edit">Edit transaction</string>
+    <string name="transaction_save">Save transaction</string>
+    <string name="transaction_delete">Delete transaction</string>
+
+    <string name="transaction_amount">Amount</string>
+    <string name="transaction_account">Account</string>
+    <string name="transaction_category">Category</string>
+    <string name="transaction_destination_account">Destination account</string>
+    <string name="transaction_note">Note (optional)</string>
+    <string name="transaction_date_value">Date: %1$s</string>
+
+    <string name="transaction_confirm">Confirm</string>
+    <string name="transaction_select_option">Select an option</string>
+    <string name="transaction_no_options">No options available</string>
+
+    <string name="transaction_requires_account">Create an active account before recording a transaction.</string>
+    <string name="transaction_requires_category">Create or restore a category for this transaction type.</string>
+    <string name="transaction_requires_destination">Transfers require another active account with the same currency.</string>
+
+    <string name="transaction_validation_error">Enter a valid positive amount, select the required account and category or destination, and keep your note within 500 characters.</string>
+
+    <!-- Transaction Filters -->
+    <string name="transaction_filters">Filters</string>
+    <string name="transaction_filter_title">Filter transactions</string>
+    <string name="transaction_filter_type">Transaction type</string>
+    <string name="transaction_filter_all">All</string>
+    <string name="transaction_filter_all_accounts">All accounts</string>
+    <string name="transaction_filter_all_categories">All categories</string>
+    <string name="transaction_filter_from">From date</string>
+    <string name="transaction_filter_until">To date</string>
+    <string name="transaction_filter_any_date">Any date</string>
+    <string name="transaction_filter_clear_date">Clear date</string>
+    <string name="transaction_filter_reset">Reset</string>
+    <string name="transaction_filter_apply">Apply filters</string>
+    <string name="transaction_filter_invalid_dates">The end date must not be earlier than the start date.</string>
+
+    <plurals name="transaction_result_count">
+        <item quantity="one">%d transaction</item>
+        <item quantity="other">%d transactions</item>
+    </plurals>
+
+    <!-- Transaction Deletion -->
+    <string name="transaction_delete_title">Delete transaction?</string>
+    <string name="transaction_delete_description">This transaction will be permanently deleted. The related account balances will be recalculated. This action cannot be undone.</string>
+    <string name="transaction_delete_summary">%1$s · %2$s</string>
+    <string name="transaction_delete_action">Delete</string>
 </resources>
