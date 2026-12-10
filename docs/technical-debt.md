@@ -97,6 +97,13 @@ resolved before production use.
 | TD-017 | Settings observation failure recovery coverage | Medium | Open |
 | TD-018 | Instrumentation device isolation enforcement | High | In Progress |
 | TD-019 | Theme and system bar compatibility coverage | Low | Open |
+| TD-020 | Backup encryption and authenticity | High | Open |
+| TD-021 | Backup memory consumption and scalability | Medium | Open |
+| TD-022 | Backup lifecycle and process death recovery | Medium | Open |
+| TD-023 | Backup format evolution and compatibility | Medium | Open |
+| TD-024 | Kotlinx Serialization IDE diagnostics | Low | Open |
+| TD-025 | Android platform backup privacy configuration | High | Open |
+| TD-026 | Backup validation hardening | High | Open |
 
 ### TD-001: KSP Snapshot Instability
 
@@ -517,6 +524,22 @@ respected.
 Add interrupted write, cancellation and partial write
 test coverage.
 
+Local backup creation introduces an equivalent
+document write failure scenario.
+
+A failed JSON backup write may leave an empty or
+incomplete document at the selected destination.
+
+The current backup error message informs the user
+that an incomplete file may remain.
+
+Evaluate a shared document failure cleanup strategy
+for CSV exports and JSON backups.
+
+Document provider capabilities must be considered
+before attempting automatic deletion or replacement
+of failed output documents.
+
 Priority: Medium.
 
 Status: Open.
@@ -548,6 +571,23 @@ Evaluate:
 
 Verify behavior without requiring paid services or
 external user accounts.
+
+Local backup and restore extends document provider
+integration requirements to both document creation
+and document reading.
+
+Additional compatibility validation should cover:
+
+- Provider-specific MIME type declarations.
+- Document read and write permission failures.
+- Unavailable or disconnected document providers.
+- Interrupted input and output streams.
+- Large document handling.
+- Provider-specific document replacement behavior.
+- Temporary URI permission lifecycle.
+
+The current implementation validates backup content
+independently of provider MIME type declarations.
 
 Priority: Medium.
 
@@ -664,6 +704,199 @@ Additional compatibility coverage is required for:
 - Device-specific system bar behavior.
 
 Priority: Low.
+
+Status: Open.
+
+### TD-020: Backup Encryption and Authenticity
+
+The current JSON backup format stores financial
+information without encryption or cryptographic
+authentication.
+
+Users receive an explicit warning about unencrypted
+backup files.
+
+Backup content validation protects financial
+relationships but does not establish the authenticity
+of a backup file.
+
+Evaluate an encrypted and authenticated backup format
+with a documented key management and recovery strategy.
+
+Avoid custom cryptographic implementations.
+
+Review before production distribution.
+
+Priority: High.
+
+Status: Open.
+
+### TD-021: Backup Memory Consumption and Scalability
+
+The backup implementation enforces a maximum file
+size of 20 MiB.
+
+Snapshot creation, JSON serialization, UTF-8 conversion
+and restoration currently use in-memory representations.
+
+Peak memory consumption may exceed the encoded
+document size.
+
+Evaluate:
+
+- Large financial datasets.
+- Peak memory allocation.
+- Low-memory Android devices.
+- Serialization and restoration performance.
+- Streaming or bounded processing alternatives.
+
+The current file size limit provides an initial
+resource consumption safeguard.
+
+Priority: Medium.
+
+Status: Open.
+
+### TD-022: Backup Lifecycle and Process Death Recovery
+
+Backup operations are coordinated through
+BackupViewModel and viewModelScope.
+
+The validated restore preview is retained in
+presentation memory.
+
+Pending previews are not restored after process death.
+
+A cancelled or interrupted backup write may leave an
+incomplete output document.
+
+Room transaction boundaries protect against partial
+database restoration.
+
+Evaluate operation recovery, navigation behavior,
+process death handling and temporary document
+permission lifecycle.
+
+Do not automatically resume destructive restoration
+without explicit user confirmation.
+
+Priority: Medium.
+
+Status: Open.
+
+### TD-023: Backup Format Evolution and Compatibility
+
+The current financial backup format uses version 1.
+
+Unsupported format versions are rejected.
+
+Future financial model changes may require explicit
+backup format migration strategies.
+
+Evaluate:
+
+- Backward-compatible backup decoding.
+- Version-specific serialization DTOs.
+- Explicit format migration.
+- Historical backup compatibility fixtures.
+- Compatibility between backup versions and Room
+  database schema versions.
+
+Backup format evolution must remain independent of
+physical database migration implementation.
+
+Priority: Medium.
+
+Status: Open.
+
+### TD-024: Kotlinx Serialization IDE Diagnostics
+
+Android Studio reports serialization opt-in diagnostics
+for backup serialization DTO declarations.
+
+The Kotlin serialization compiler plugin and runtime
+dependencies are configured through the Gradle Version
+Catalog.
+
+Command-line Kotlin compilation, application builds
+and serialization tests have completed successfully.
+
+The underlying IDE diagnostic cause has not been
+confirmed.
+
+Evaluate Android Studio Kotlin analysis compatibility,
+compiler plugin integration and IDE synchronization.
+
+Do not introduce unnecessary InternalSerializationApi
+opt-in annotations or suppressions solely to hide
+unverified IDE diagnostics.
+
+Priority: Low.
+
+Status: Open.
+
+### TD-025: Android Platform Backup Privacy Configuration
+
+The Android application manifest currently enables
+platform-managed backup.
+
+The backup_rules.xml and data_extraction_rules.xml
+files retain template backup configuration.
+
+This platform-managed mechanism is separate from the
+Finora JSON backup feature.
+
+Financial database and application preference files
+may be eligible for platform-managed backup or device
+transfer depending on Android version and configuration.
+
+An explicit production backup privacy policy has not
+yet been established.
+
+Evaluate:
+
+- Android Auto Backup eligibility.
+- Cloud backup exclusion requirements.
+- Device-to-device transfer behavior.
+- Financial database file exclusions.
+- Application preference backup policy.
+- Android API level compatibility.
+- Device manufacturer-specific behavior.
+
+Resolve the platform backup privacy policy before
+production distribution.
+
+Priority: High.
+
+Status: Open.
+
+### TD-026: Backup Validation Hardening
+
+Backup validation currently covers format metadata,
+financial identifiers, currency codes, transaction
+relationships and budget constraints.
+
+The initial implementation does not establish
+exhaustive protection against every adversarial or
+pathological backup document.
+
+Evaluate additional coverage for:
+
+- Duplicate JSON property names.
+- Excessively nested JSON structures.
+- Extreme financial values.
+- Aggregate monetary overflow.
+- Pathological record counts.
+- Invalid or extreme temporal values.
+- Additional domain invariant violations.
+- Resource exhaustion during decoding and validation.
+
+Financial correctness and resource safety must be
+preserved when processing untrusted backup files.
+
+Review before production distribution.
+
+Priority: High.
 
 Status: Open.
 

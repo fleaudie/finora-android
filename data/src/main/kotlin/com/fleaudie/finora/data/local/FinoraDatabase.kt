@@ -3,6 +3,8 @@ package com.fleaudie.finora.data.local
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import com.fleaudie.finora.data.local.dao.AccountDao
+import com.fleaudie.finora.data.local.dao.BackupReadDao
+import com.fleaudie.finora.data.local.dao.BackupWriteDao
 import com.fleaudie.finora.data.local.dao.BudgetDao
 import com.fleaudie.finora.data.local.dao.CategoryDao
 import com.fleaudie.finora.data.local.dao.TransactionDao
@@ -29,4 +31,8 @@ abstract class FinoraDatabase : RoomDatabase() {
     abstract fun transactionDao(): TransactionDao
 
     abstract fun budgetDao(): BudgetDao
+
+    abstract fun backupReadDao(): BackupReadDao
+
+    abstract fun backupWriteDao(): BackupWriteDao
 }

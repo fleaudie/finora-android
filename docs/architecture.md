@@ -1123,5 +1123,247 @@ test data only.
   compatibility validation.
 - Automated enforcement of dedicated instrumentation
   device usage is not currently implemented.
-- Local backup and restore remain separate planned
-  product functionality.
+
+## Local Backup and Restore
+
+### Overview
+
+Local backup and restore allows users to export and
+restore financial records using a versioned JSON format.
+
+The feature follows the existing Clean Architecture,
+MVVM and unidirectional data flow conventions.
+
+Backup operations remain available offline and do not
+require external services.
+
+### Module Responsibilities
+
+| Module | Responsibility |
+|---|---|
+| core:model | Backup models, metadata, summaries and file limits |
+| domain | Repository contracts, codec contracts, validation and use cases |
+| data | Room snapshots, atomic restoration and JSON serialization |
+| app | Document access, presentation state, user confirmation and dependency injection |
+
+Domain contracts remain independent of Room,
+Android document providers and serialization libraries.
+
+Android URI conversion is isolated within the SAF file
+handler to support JVM presentation testing.
+
+### Backup Format
+
+The current backup format uses:
+
+- Format identifier: finora-backup.
+- Format version: 1.
+- Creation timestamp: Unix epoch milliseconds.
+- Character encoding: UTF-8.
+- Maximum file size: 20 MiB.
+- Serialization format: JSON.
+
+The financial snapshot contains:
+
+- Accounts.
+- Categories.
+- Transactions.
+- Budgets.
+
+Monetary amounts are represented using integer minor
+units and currency codes.
+
+Financial identifiers, relationships, timestamps,
+archived records and default category flags are
+preserved.
+
+Application preferences are excluded from the financial
+backup format.
+
+### Backup Creation
+
+CreateBackupUseCase coordinates financial snapshot
+creation, validation and serialization.
+
+BackupRepository provides the financial snapshot
+contract.
+
+BackupRepositoryImpl reads all financial records inside
+a Room transaction to obtain a consistent snapshot.
+
+BackupCodec defines the serialization contract.
+
+JsonBackupCodec implements the versioned JSON format
+using dedicated serialization DTOs.
+
+Domain models remain independent of serialization
+annotations.
+
+The application layer writes the encoded backup through
+the Android Storage Access Framework.
+
+### Restore Preview
+
+PreviewBackupUseCase decodes and validates the selected
+backup file.
+
+Validation includes:
+
+- Supported backup format and version.
+- Valid creation metadata.
+- Unique financial identifiers.
+- Supported currency codes.
+- Transaction account and category relationships.
+- Transfer account relationships.
+- Transaction note constraints.
+- Budget category relationships.
+- Positive budget amounts.
+- Unique budget combinations.
+
+A successful preview exposes the creation timestamp
+and financial record counts.
+
+Preview operations do not modify the financial database.
+
+The validated backup is retained in presentation memory
+until the user confirms or cancels restoration.
+
+### Atomic Restoration
+
+RestoreBackupUseCase validates the retained backup
+before replacing financial records.
+
+Restoration uses replacement semantics rather than
+record merging.
+
+BackupRepositoryImpl executes deletion and insertion
+operations inside a single Room transaction.
+
+Financial records are deleted in dependency-safe order:
+
+1. Transactions.
+2. Budgets.
+3. Categories.
+4. Accounts.
+
+Financial records are inserted in dependency-safe order:
+
+1. Accounts.
+2. Categories.
+3. Transactions.
+4. Budgets.
+
+Database constraint failures roll back the transaction.
+
+A failed database restoration must not leave a partially
+replaced financial snapshot.
+
+Repeated restoration of the same backup must not
+introduce duplicate financial records.
+
+### Presentation Architecture
+
+BackupViewModel owns the backup operation state and
+coordinates the backup use cases and file handler.
+
+BackupUiState represents:
+
+- Idle.
+- Loading.
+- Restore preview.
+- Backup created.
+- Backup restored.
+- Error.
+
+BackupAction represents user intentions.
+
+The Settings destination exposes backup creation and
+restoration actions.
+
+Restore requires explicit user confirmation.
+
+Duplicate operation requests are ignored while an
+operation or result is active.
+
+Cancellation of a restore preview clears the retained
+backup without modifying financial records.
+
+### File Access and Privacy
+
+The Storage Access Framework provides user-controlled
+document creation and selection.
+
+Broad external storage permissions are not required.
+
+The file handler enforces the configured byte limit
+during file reading and writing.
+
+Malformed UTF-8 content is rejected.
+
+Backup content is validated independently of document
+provider MIME type declarations.
+
+Exported JSON files are not encrypted or authenticated.
+
+Users are informed that backup files contain financial
+information and must be stored securely.
+
+Android platform-managed backup configuration is
+separate from the Finora JSON backup feature.
+
+### Application Preference Isolation
+
+Application preferences remain persisted in Jetpack
+Preferences DataStore.
+
+Financial backup creation and restoration do not modify
+application preferences.
+
+Theme selection and preference reset retain their
+existing responsibilities.
+
+### Testing Strategy
+
+Backup validation is covered through:
+
+- Model and domain unit tests.
+- Backup validation and relationship tests.
+- JSON serialization round-trip tests.
+- Invalid backup input tests.
+- Backup use case tests.
+- Room snapshot and restoration integration tests.
+- Database rollback instrumentation tests.
+- Backup ViewModel unit tests.
+- Compose backup UI instrumentation tests.
+- Full financial feature regression testing.
+
+Manual validation includes 31 successful UI smoke checks
+and 90 successful final end-to-end checks.
+
+Dedicated instrumentation devices remain mandatory.
+
+### Database Compatibility
+
+Local backup and restore does not introduce new
+financial tables or columns.
+
+Room schema version 4 remains unchanged.
+
+Backup format versions are managed independently of
+Room database schema versions.
+
+### Limitations
+
+- Backup files are not encrypted or authenticated.
+- Restore replaces existing financial records.
+- Backup merging is not supported.
+- Finora does not implement scheduled or automatic
+  cloud backup.
+- Pending restore previews are not persisted across
+  process death.
+- Failed document writes may leave incomplete files.
+- Additional large backup memory profiling is required.
+- External document provider compatibility requires
+  ongoing validation.
+- Android platform-managed backup rules require an
+  explicit privacy and production readiness review.

@@ -123,11 +123,55 @@ Coroutines and Flow are used for asynchronous repository
 operations, reactive state and lifecycle-aware
 presentation.
 
+## Serialization
+
+| Component | Version |
+|---|---|
+| Kotlinx Serialization JSON | 1.9.0 |
+| Kotlin Serialization Compiler Plugin | 2.2.10 |
+| Finora Backup Format | 1 |
+
+Kotlinx Serialization is used for versioned financial
+backup encoding and decoding.
+
+Serialization dependencies and compiler plugin versions
+are managed through the Gradle Version Catalog.
+
+Dedicated backup DTOs isolate serialization concerns
+from domain models.
+
+The Kotlin Serialization compiler plugin follows the
+approved Kotlin compiler version.
+
+## Local Document Access
+
+| Component | Configuration |
+|---|---|
+| Document Access | Android Storage Access Framework |
+| Backup Encoding | UTF-8 JSON |
+| Backup MIME Type | application/json |
+| Maximum Backup Size | 20 MiB |
+| Restore Strategy | Atomic financial data replacement |
+| Backup Encryption | Not implemented |
+
+Local backup and restore uses platform-provided document
+creation and selection APIs.
+
+Broad external storage permissions are not required.
+
+Backup file versions remain independent of Room database
+schema versions.
+
+Application preferences are excluded from financial
+backup files.
+
+No additional paid infrastructure is required.
+
 ## Planned Technologies
 
 Additional technologies will be evaluated when required
-by product functionality, including local backup and
-restore.
+by future product functionality, reliability improvements
+or production readiness requirements.
 
 All selections must remain compatible with the project's
 zero-cost development requirements.

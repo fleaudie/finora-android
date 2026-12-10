@@ -331,4 +331,45 @@
     <string name="settings_reset_error">Unable to reset application preferences.</string>
     <string name="settings_dismiss">Dismiss</string>
 
+    <!-- Local Backup and Restore -->
+    <string name="backup_title">Backup &amp; restore</string>
+    <string name="backup_description">Create or restore a local backup of your financial data.</string>
+
+    <string name="backup_create">Create backup</string>
+    <string name="backup_restore">Restore backup</string>
+
+    <string name="backup_privacy_warning">Backup files are not encrypted. Keep them in a safe location.</string>
+
+    <!-- Backup Preview -->
+    <string name="backup_restore_title">Restore backup?</string>
+    <string name="backup_created_at">Created: %1$s</string>
+
+    <string name="backup_accounts">Accounts</string>
+    <string name="backup_categories">Categories</string>
+    <string name="backup_transactions">Transactions</string>
+    <string name="backup_budgets">Budgets</string>
+
+    <string name="backup_restore_warning">Restoring this backup will replace all existing financial data. This action cannot be undone.</string>
+    <string name="backup_preferences_unchanged">Your application preferences will remain unchanged.</string>
+
+    <!-- Backup Results -->
+    <string name="backup_created_title">Backup created</string>
+    <string name="backup_created_message">Your financial backup has been saved successfully.</string>
+
+    <string name="backup_restored_title">Backup restored</string>
+    <string name="backup_restored_message">Your financial data has been restored successfully.</string>
+
+    <string name="backup_ok">OK</string>
+
+    <!-- Backup Errors -->
+    <string name="backup_error_title">Backup operation failed</string>
+    <string name="backup_error_create">Unable to create a financial backup. Please try again.</string>
+    <string name="backup_error_write">Unable to save the backup file. The destination may contain an incomplete file.</string>
+    <string name="backup_error_read">Unable to read the selected backup file.</string>
+    <string name="backup_error_size">The backup exceeds the maximum supported file size of 20 MiB.</string>
+    <string name="backup_error_empty">The selected backup file is empty.</string>
+    <string name="backup_error_invalid">The selected file is not a valid or supported Finora backup.</string>
+    <string name="backup_error_restore">Unable to restore the backup.</string>
+
+
 </resources>

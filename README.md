@@ -38,7 +38,7 @@ The project emphasizes maintainability, scalability, privacy, and a modern Andro
 - [x] Budget planning and tracking
 - [x] Financial analytics and reports
 - [x] Application settings
-- [ ] Local backup and restore
+- [x] Local backup and restore
 
 ## Technology Stack
 
@@ -60,6 +60,8 @@ The project emphasizes maintainability, scalability, privacy, and a modern Andro
 | Local Database | Room |
 | Navigation | Navigation Compose |
 | Asynchronous Programming | Kotlin Coroutines, Flow |
+| Serialization | Kotlinx Serialization JSON |
+| Document Access | Android Storage Access Framework |
 
 ## Project Structure
 
@@ -338,14 +340,64 @@ application in the local development environment.
 Dedicated development and testing emulators are required
 to prevent instrumentation-related loss of development data.
 
+Local backup and restore provides:
+
+- Versioned JSON financial backups.
+- Consistent financial database snapshots.
+- Account, category, transaction and budget preservation.
+- Preservation of financial identifiers and relationships.
+- Preservation of archived and default records.
+- Exact monetary value serialization using minor units.
+- Local document creation and selection through the
+  Android Storage Access Framework.
+- Strict UTF-8 decoding and JSON validation.
+- A maximum supported backup file size of 20 MiB.
+- Financial relationship and backup version validation.
+- Restore previews with financial record counts.
+- Explicit confirmation before financial data replacement.
+- Atomic database restoration with transaction rollback.
+- Protection against duplicate backup and restore actions.
+- Backup progress, success and error states.
+- Independent application preference preservation.
+- Offline backup and restore functionality.
+
+Local backup and restore validation includes:
+
+- 31 successful UI smoke checks.
+- 90 successful final manual end-to-end checks.
+- Successful automated domain, serialization, repository,
+  presentation and Compose UI tests.
+- Successful full application regression testing.
+
+Validation covers financial data integrity, backup format
+compatibility, destructive action confirmation, malformed
+file rejection, file size enforcement, UTF-8 validation,
+atomic restoration, lifecycle behavior, financial reporting
+accuracy and application preference preservation.
+
+Backup files are not encrypted. Users are responsible for
+storing exported files securely.
+
+Restoration replaces existing financial data rather than
+merging records.
+
+Application preferences are excluded from the Finora JSON
+backup format.
+
+Local backup and restore does not require additional
+database migrations, broad storage permissions or paid
+services.
+
+Room schema version 4 remains unchanged.
+
 The current automated test inventory includes:
 
 | Test Type | Count |
 |---|---:|
-| Unit tests | 285 |
+| Unit tests | 407 |
 | Integration smoke tests | 8 |
-| Instrumentation tests | 48 |
-| Total | 341 |
+| Instrumentation tests | 92 |
+| Total | 507 |
 
 Known limitations are documented in the technical debt
 register.

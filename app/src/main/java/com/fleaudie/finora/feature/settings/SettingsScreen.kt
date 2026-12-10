@@ -24,7 +24,12 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fleaudie.finora.R
+import com.fleaudie.finora.feature.backup.BackupUiState
+import com.fleaudie.finora.feature.backup.BackupViewModel
+import com.fleaudie.finora.feature.backup.components.BackupDialogs
+import com.fleaudie.finora.feature.backup.rememberBackupFileLaunchers
 import com.fleaudie.finora.feature.settings.components.AboutSettingsCard
+import com.fleaudie.finora.feature.settings.components.BackupSettingsCard
 import com.fleaudie.finora.feature.settings.components.ResetSettingsCard
 import com.fleaudie.finora.feature.settings.components.ResetSettingsDialog
 import com.fleaudie.finora.feature.settings.components.ThemeSettingsCard
@@ -34,16 +39,35 @@ import com.fleaudie.finora.ui.components.FinoraScreen
 fun SettingsScreen(
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
+    backupViewModel: BackupViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val backupState by backupViewModel.uiState.collectAsStateWithLifecycle()
+
     val context = LocalContext.current
     val versionName = remember(context) { resolveAppVersion(context) }
+
+    val launchers =
+        rememberBackupFileLaunchers(
+            onAction = backupViewModel::onAction,
+        )
 
     SettingsContent(
         state = state,
         versionName = versionName,
         onAction = viewModel::onAction,
         modifier = modifier,
+        preferencesEnabled = backupState == BackupUiState.Idle,
+        backupContent = {
+            BackupSettingsCard(
+                state = backupState,
+                enabled =
+                    !state.isSaving &&
+                        !state.showResetConfirmation,
+                onCreateBackup = launchers.createBackup,
+                onRestoreBackup = launchers.restoreBackup,
+            )
+        },
     )
 
     if (state.showResetConfirmation) {
@@ -56,6 +80,11 @@ fun SettingsScreen(
             },
         )
     }
+
+    BackupDialogs(
+        state = backupState,
+        onAction = backupViewModel::onAction,
+    )
 }
 
 @Composable
@@ -64,6 +93,8 @@ internal fun SettingsContent(
     versionName: String,
     onAction: (SettingsAction) -> Unit,
     modifier: Modifier = Modifier,
+    preferencesEnabled: Boolean = true,
+    backupContent: @Composable () -> Unit = {},
 ) {
     FinoraScreen(
         title = stringResource(R.string.settings_title),
@@ -89,6 +120,8 @@ internal fun SettingsContent(
                     state = state,
                     versionName = versionName,
                     onAction = onAction,
+                    preferencesEnabled = preferencesEnabled,
+                    backupContent = backupContent,
                 )
         }
     }
@@ -99,8 +132,13 @@ private fun SettingsPreferencesContent(
     state: SettingsUiState,
     versionName: String,
     onAction: (SettingsAction) -> Unit,
+    preferencesEnabled: Boolean,
+    backupContent: @Composable () -> Unit,
 ) {
-    val enabled = !state.isSaving && !state.showResetConfirmation
+    val enabled =
+        preferencesEnabled &&
+            !state.isSaving &&
+            !state.showResetConfirmation
 
     Column(
         modifier =
@@ -133,6 +171,8 @@ private fun SettingsPreferencesContent(
         )
 
         AboutSettingsCard(versionName = versionName)
+
+        backupContent()
 
         ResetSettingsCard(
             enabled = enabled,
