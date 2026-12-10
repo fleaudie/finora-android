@@ -65,6 +65,10 @@ Implemented presentation features include:
 - Monthly budget management.
 - Budget form validation and state reduction.
 - Dashboard budget summary integration.
+- Financial analytics and interactive reporting.
+- Preset and custom analytics period selection.
+- Currency-specific financial visualization.
+- CSV report export and export state management.
 
 ViewModels expose immutable UI state through StateFlow.
 User interactions are represented as events and processed
@@ -108,6 +112,13 @@ Implemented responsibilities include:
 - Budget spending and remaining amount calculation.
 - Budget status classification.
 - Reactive budget progress observation.
+- Shared cash flow and savings rate calculation.
+- Category-based financial aggregation.
+- Monthly financial trend calculation.
+- Financial period comparison.
+- Currency-specific analytics aggregation.
+- Reactive analytics observation.
+- Platform-independent CSV report generation.
 
 Financial business rules remain independent of Android
 framework components and persistence implementations.
@@ -548,3 +559,329 @@ financial correctness hardening.
 
 Recurring budgets, budget notifications, forecasting and
 currency conversion are outside the current scope.
+
+
+## Financial Analytics Architecture
+
+Financial analytics derives financial insights from existing
+transaction and category records without introducing
+independently persisted analytical state.
+
+The feature follows the existing Clean Architecture,
+MVVM, Unidirectional Data Flow and offline-first principles.
+
+### Core Models
+
+| Model | Responsibility |
+|---|---|
+| AnalyticsPeriod | Timezone-aware inclusive date range |
+| CashFlowSummary | Income, expenses, net cash flow and savings rate |
+| CategoryBreakdownItem | Category amount, percentage and transaction count |
+| MonthlyTrendItem | Financial summary for a calendar month |
+| FinancialMetricComparison | Current, previous and changed monetary values |
+| PeriodComparison | Current and previous period comparison |
+| CurrencyAnalytics | Complete analytics for a single currency |
+| AnalyticsData | Analytics results for the selected period |
+
+Monetary values continue to use the shared Money model
+with integer minor units.
+
+Derived analytics results are not stored independently
+in the database.
+
+### Domain Use Cases
+
+| Use Case | Responsibility |
+|---|---|
+| CalculateCashFlowUseCase | Shared income, expense, net cash flow and savings rate calculation |
+| CalculateCategoryBreakdownUseCase | Currency-specific category aggregation |
+| CalculateMonthlyTrendsUseCase | Calendar-month financial trend calculation |
+| CalculatePeriodComparisonUseCase | Current and previous period comparison |
+| CalculateAnalyticsUseCase | Composition of financial analytics results |
+| ObserveAnalyticsUseCase | Reactive transaction and category observation |
+| GenerateAnalyticsCsvUseCase | Platform-independent CSV report generation |
+
+AnalyticsCsvFormatter isolates monetary formatting,
+decimal formatting, CSV escaping and spreadsheet formula
+injection mitigation from report composition.
+
+CalculateDashboardSummaryUseCase reuses the shared
+cash flow calculation logic to maintain consistent
+financial summaries across features.
+
+### Financial Calculation Rules
+
+- Income and expenses are calculated independently.
+- Transfer transactions are excluded from financial analytics.
+- Financial results are grouped by currency.
+- Currency conversion is not performed.
+- Net cash flow equals income minus expenses.
+- Savings rate equals net cash flow divided by income,
+  multiplied by 100.
+- Savings rate is unavailable when income is zero.
+- BigInteger is used for intermediate monetary aggregation.
+- BigDecimal is used for financial percentage calculations.
+- Percentages are rounded to two decimal places using
+  HALF_UP rounding.
+- Monetary results outside the Long representation are
+  reported as unavailable.
+- Category percentages are rounded independently and may
+  not sum to exactly 100%.
+- Historical transactions associated with archived
+  categories remain included.
+- Missing category metadata does not remove historical
+  transactions from analytics.
+
+### Period Management
+
+AnalyticsPeriod represents an inclusive start date and
+inclusive end date using LocalDate and ZoneId.
+
+Transaction filtering uses an inclusive start timestamp
+and exclusive end timestamp.
+
+Period boundaries are calculated using the selected
+timezone rather than fixed 24-hour durations.
+
+Supported period selection includes:
+
+- Current calendar month.
+- Previous calendar month.
+- Last seven days, including today.
+- Last thirty days, including today.
+- Current year through today.
+- Custom inclusive date ranges.
+- Previous and next calendar month navigation.
+
+Complete calendar months are compared with the preceding
+calendar month.
+
+Custom date ranges are compared with the immediately
+preceding date range of equal duration.
+
+Percentage changes are unavailable when the previous
+monetary value is zero.
+
+Savings rate changes are expressed in percentage points.
+
+Monthly trends display six complete calendar months
+ending with the selected period's final month.
+
+Consequently, monthly trends may include transactions
+outside the selected custom date range.
+
+Material 3 date picker timestamps are converted using UTC
+to preserve calendar dates independently of the financial
+reporting timezone.
+
+### Reactive Data Flow
+
+```mermaid
+flowchart TD
+    ROOM[Room Database] --> TR[Transaction Repository]
+    ROOM --> CR[Category Repository]
+    TR --> OBS[ObserveAnalyticsUseCase]
+    CR --> OBS
+    OBS --> CALC[CalculateAnalyticsUseCase]
+    CALC --> VM[AnalyticsViewModel]
+    VM --> UI[AnalyticsScreen]
+    UI -->|AnalyticsAction| VM
+```
+
+ObserveAnalyticsUseCase combines transaction and category
+repository flows.
+
+CalculateAnalyticsUseCase composes the financial summary,
+category breakdowns, monthly trends and period comparison
+for each supported currency.
+
+AnalyticsViewModel performs analytics computation on a
+background computation dispatcher.
+
+Changes to the selected reporting period replace the
+previous observation using flatMapLatest.
+
+Explicit retry support allows observation to be restarted
+after a recoverable upstream failure.
+
+### Presentation
+
+AnalyticsViewModel exposes immutable AnalyticsUiState
+through StateFlow.
+
+Supported presentation states include:
+
+- Loading.
+- Empty.
+- Content.
+- Error.
+
+User interactions are represented through AnalyticsAction.
+
+The analytics screen provides currency selection, date
+filtering, financial summary cards, category breakdowns,
+monthly trend charts and period comparisons.
+
+Charts are implemented using Jetpack Compose Canvas without
+additional charting dependencies.
+
+Category selection and monthly trend selection provide
+interactive access to financial details.
+
+The selected currency is retained in ViewModel state when
+possible.
+
+### CSV Report Export
+
+CSV export is separated from reactive financial analytics
+observation.
+
+```mermaid
+flowchart TD
+    UI[Analytics Export Button] --> VM[AnalyticsExportViewModel]
+    VM --> SNAP[Pending Report Snapshot]
+    UI --> SAF[Storage Access Framework]
+    SAF -->|Destination URI| VM
+    SNAP --> CSV[GenerateAnalyticsCsvUseCase]
+    CSV --> FMT[AnalyticsCsvFormatter]
+    CSV --> WRITER[AnalyticsCsvFileWriter]
+    WRITER --> CR[Android ContentResolver]
+    CR --> FILE[CSV Document]
+    VM --> STATE[AnalyticsExportState]
+    STATE --> UI
+```
+
+AnalyticsExportViewModel captures the selected reporting
+period and currency analytics before launching the
+document creation flow.
+
+The report snapshot prevents subsequent analytics changes
+from replacing the prepared export content.
+
+GenerateAnalyticsCsvUseCase produces a platform-independent
+CSV representation of the selected financial report.
+
+AnalyticsCsvFileWriter performs Android-specific document
+writing through ContentResolver on an IO dispatcher.
+
+Android Storage Access Framework allows users to select
+the report destination without broad storage permissions.
+
+Export states include:
+
+- Idle.
+- Exporting.
+- Success.
+- Error.
+
+Expected IO, security and invalid argument failures are
+represented as export error states.
+
+Production error logging excludes financial report
+contents, destination paths and exception messages.
+
+### CSV Format
+
+The report contains a consistent ten-column structure:
+
+| Column | Meaning |
+|---|---|
+| Section | Financial report section |
+| Item | Financial metric or category |
+| Period Start | Inclusive start date |
+| Period End | Inclusive end date |
+| Currency | Currency code |
+| Amount | Current monetary amount |
+| Previous Amount | Previous period monetary amount |
+| Change | Absolute monetary change |
+| Percentage | Percentage or percentage-point change |
+| Transaction Count | Number of associated transactions |
+
+CSV report sections include:
+
+- Financial summary.
+- Income category breakdown.
+- Expense category breakdown.
+- Monthly trends.
+- Period comparison.
+- Previous period metadata.
+
+CSV output uses UTF-8 encoding with a byte order mark,
+comma delimiters, CRLF record separators and ISO date
+formatting.
+
+Monetary values are exported in major currency units using
+currency-specific fractional precision.
+
+Unavailable values are represented by empty fields.
+
+CSV fields are quoted and embedded quotation marks are
+escaped.
+
+User-controlled category names receive spreadsheet formula
+injection mitigation. Negative financial values remain
+numeric.
+
+CSV export is an analytical report and is not intended
+to replace full database backup and restoration.
+
+### Persistence
+
+Financial analytics uses existing transaction and category
+repositories.
+
+No new Room entities, tables or database migrations are
+required.
+
+Room schema version 4 remains unchanged.
+
+The feature does not require network access, external
+analytics services or additional paid dependencies.
+
+### Testing Strategy
+
+Automated coverage includes:
+
+- Analytics period boundaries and timezone handling.
+- Shared financial calculations.
+- Monetary overflow handling.
+- Currency isolation.
+- Category breakdown calculation.
+- Monthly trend calculation.
+- Previous-period comparison.
+- Reactive transaction and category observation.
+- Analytics ViewModel state transitions.
+- Date preset and date picker conversion.
+- CSV report generation and escaping.
+- Spreadsheet formula injection mitigation.
+- Export filename generation.
+- Export ViewModel state transitions.
+- Export snapshot handling.
+- Expected export failure handling.
+- Android file writing and UTF-8 encoding.
+
+Manual validation includes 109 successful checks across
+analytics UI, custom date selection, CSV export and final
+end-to-end regression testing.
+
+### Limitations
+
+- Analytics aggregation currently processes complete
+  observed transaction collections.
+- Transaction and category observations do not guarantee
+  a single atomic database snapshot.
+- Automatic live date rollover requires further evaluation.
+- Analytics selection and pending export snapshots are not
+  guaranteed to survive process death.
+- Failed or interrupted exports may leave partially written
+  destination documents.
+- External document provider behavior requires additional
+  integration coverage.
+- CSV import behavior may vary according to spreadsheet
+  locale settings.
+- Formula injection mitigation does not guarantee identical
+  behavior across all spreadsheet applications.
+- Financial forecasting, currency conversion and PDF
+  reporting are outside the current implementation scope.
+
+See the Technical Debt Register for deferred improvements.

@@ -252,4 +252,56 @@
     <string name="dashboard_monthly_budgets">Monthly budgets</string>
     <string name="dashboard_budget_count">Monthly budgets: %1$d</string>
 
+    <!-- Financial Analytics -->
+    <string name="analytics_unavailable">N/A</string>
+    <string name="analytics_income">Income</string>
+    <string name="analytics_expenses">Expenses</string>
+    <string name="analytics_net_cash_flow">Net cash flow</string>
+    <string name="analytics_savings_rate">Savings rate</string>
+    <string name="analytics_savings_rate_description">Percentage of income saved during the selected period.</string>
+
+    <string name="analytics_expense_breakdown">Expense breakdown</string>
+    <string name="analytics_income_breakdown">Income breakdown</string>
+    <string name="analytics_no_breakdown">No transactions in this period.</string>
+    <string name="analytics_unknown_category">Unknown category</string>
+    <string name="analytics_transaction_count">%1$d transactions</string>
+
+    <string name="analytics_monthly_trends">Monthly trends</string>
+    <string name="analytics_period_comparison">Period comparison</string>
+    <string name="analytics_comparison_period">Compared with %1$s – %2$s</string>
+    <string name="analytics_previous_amount">Previous: %1$s</string>
+    <string name="analytics_percentage_points">%1$s pp</string>
+
+    <string name="analytics_previous_month">Previous</string>
+    <string name="analytics_next_month">Next</string>
+    <string name="analytics_current_month">Current month</string>
+    <string name="analytics_date_range">%1$s – %2$s</string>
+
+    <string name="analytics_empty_title">No analytics yet</string>
+    <string name="analytics_empty_description">Add income or expense transactions to discover your financial habits.</string>
+    <string name="analytics_error_title">Unable to load analytics</string>
+    <string name="analytics_error_description">Something went wrong while calculating your financial insights. Please try again.</string>
+    <!-- Analytics Date Filters -->
+    <string name="analytics_filter_this_month">This month</string>
+    <string name="analytics_filter_last_month">Last month</string>
+    <string name="analytics_filter_last_seven_days">Last 7 days</string>
+    <string name="analytics_filter_last_thirty_days">Last 30 days</string>
+    <string name="analytics_filter_this_year">This year</string>
+
+    <string name="analytics_select_date_range">Select date range</string>
+    <string name="analytics_apply_date_range">Apply</string>
+    <string name="analytics_cancel_date_range">Cancel</string>
+
+    <string name="analytics_monthly_trends_description">Six calendar months ending with the selected period’s final month. Includes transactions outside the selected date range.</string>
+
+    <!-- Analytics CSV Export -->
+    <string name="analytics_export_csv">Export CSV</string>
+    <string name="analytics_export_success_title">Report exported</string>
+    <string name="analytics_export_success">Your financial report has been saved successfully.</string>
+    <string name="analytics_export_error_title">Export failed</string>
+    <string name="analytics_export_error">Unable to save your financial report. Please try again.</string>
+    <string name="analytics_export_dismiss">OK</string>
+
+
+
 </resources>

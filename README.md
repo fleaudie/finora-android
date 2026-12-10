@@ -36,7 +36,7 @@ The project emphasizes maintainability, scalability, privacy, and a modern Andro
 - [x] Offline financial data persistence
 - [x] Financial dashboard
 - [x] Budget planning and tracking
-- [ ] Financial analytics and reports
+- [x] Financial analytics and reports
 - [ ] Application settings
 - [ ] Local backup and restore
 
@@ -220,6 +220,26 @@ Implemented functionality includes:
 - Dashboard budget summary integration.
 - Budget validation and duplicate prevention.
 - Non-destructive Room migration from version 3 to 4.
+- Reactive financial analytics and reporting.
+- Currency-separated financial analysis.
+- Income, expense and net cash flow summaries.
+- Savings rate calculation.
+- Income and expense category breakdowns.
+- Interactive category distribution charts.
+- Six-month financial trend visualization.
+- Previous-period financial comparisons.
+- Preset and custom date range filtering.
+- Timezone-aware analytics period boundaries.
+- Archived-category historical reporting.
+- Shared financial calculation logic between dashboard
+  and analytics.
+- CSV financial report generation.
+- User-selected report destinations through Android
+  Storage Access Framework.
+- UTF-8 CSV encoding and spreadsheet formula injection
+  mitigation.
+- Export progress, success and error states.
+- Offline financial analytics and local report export.
 
 Transaction management has passed local build, unit test,
 static analysis, instrumented test and manual end-to-end
@@ -234,6 +254,27 @@ Budget management validation includes 130 successful
 automated tests (108 unit tests and 22 instrumentation
 tests), 8 successful integration smoke checks and 52
 successful manual end-to-end checks.
+
+Financial analytics and reporting validation includes
+117 additional unit test cases and 6 additional
+instrumentation test cases.
+
+Manual validation includes 109 successful checks:
+
+- 12 analytics UI smoke checks.
+- 19 custom date range smoke checks.
+- 22 CSV export smoke checks.
+- 56 final end-to-end checks.
+
+Validation covers financial accuracy, currency isolation,
+date boundaries, reactive updates, category reporting,
+interactive charts, period comparisons, CSV generation,
+spreadsheet compatibility, navigation, theme compatibility
+and offline behavior.
+
+Financial analytics and reporting do not require additional
+database migrations, storage permissions or paid services.
+Room schema version 4 remains unchanged.
 
 Known limitations are documented in the technical debt
 register.

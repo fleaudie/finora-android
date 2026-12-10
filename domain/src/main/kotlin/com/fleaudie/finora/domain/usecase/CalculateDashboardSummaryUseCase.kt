@@ -8,7 +8,10 @@ import com.fleaudie.finora.core.model.Transaction
 import com.fleaudie.finora.core.model.TransactionType
 import java.math.BigInteger
 
-class CalculateDashboardSummaryUseCase {
+class CalculateDashboardSummaryUseCase(
+    private val calculateCashFlowUseCase: CalculateCashFlowUseCase =
+        CalculateCashFlowUseCase(),
+) {
     operator fun invoke(
         accountBalances: List<AccountBalance>,
         transactions: List<Transaction>,
@@ -77,16 +80,10 @@ class CalculateDashboardSummaryUseCase {
         accountBalances: List<AccountBalance>,
         transactions: List<Transaction>,
     ): CurrencyFinancialSummary {
-        val income =
-            sumTransactions(
+        val cashFlow =
+            calculateCashFlowUseCase(
+                currencyCode = currencyCode,
                 transactions = transactions,
-                type = TransactionType.INCOME,
-            )
-
-        val expense =
-            sumTransactions(
-                transactions = transactions,
-                type = TransactionType.EXPENSE,
             )
 
         return CurrencyFinancialSummary(
@@ -96,12 +93,9 @@ class CalculateDashboardSummaryUseCase {
                     accountBalances = accountBalances,
                     currencyCode = currencyCode,
                 ),
-            monthlyIncome = income.toMoneyOrNull(currencyCode),
-            monthlyExpense = expense.toMoneyOrNull(currencyCode),
-            netCashFlow =
-                income
-                    .subtract(expense)
-                    .toMoneyOrNull(currencyCode),
+            monthlyIncome = cashFlow.totalIncome,
+            monthlyExpense = cashFlow.totalExpense,
+            netCashFlow = cashFlow.netCashFlow,
         )
     }
 
@@ -128,20 +122,6 @@ class CalculateDashboardSummaryUseCase {
 
         return total.toMoneyOrNull(currencyCode)
     }
-
-    private fun sumTransactions(
-        transactions: List<Transaction>,
-        type: TransactionType,
-    ): BigInteger =
-        transactions
-            .filter { it.type == type }
-            .fold(BigInteger.ZERO) { total, transaction ->
-                total.add(
-                    BigInteger.valueOf(
-                        transaction.amount.amountInMinorUnits,
-                    ),
-                )
-            }
 
     private fun BigInteger.toMoneyOrNull(currencyCode: String): Money? =
         try {

@@ -89,6 +89,10 @@ resolved before production use.
 | TD-009 | Budget progress overflow isolation | High | Open |
 | TD-010 | Budget screen process death state restoration | Low | Open |
 | TD-011 | Budget repository concurrency and reactive integration coverage | Medium | Open |
+| TD-012 | Analytics process death state restoration | Low | Open |
+| TD-013 | CSV export lifecycle and pending report restoration | Medium | Open |
+| TD-014 | CSV export failure cleanup and partial document handling | Medium | Open |
+| TD-015 | External document provider integration coverage | Medium | Open |
 
 ### TD-001: KSP Snapshot Instability
 
@@ -120,6 +124,35 @@ and rebuilding without build and configuration caches
 restored successful compilation.
 
 The underlying cause remains unresolved.
+
+Financial analytics development reproduced the incremental
+KSP snapshot inconsistency after successful clean builds.
+
+Repeated cache cleanup did not provide a durable
+resolution.
+
+The current temporary mitigation is:
+
+```properties
+ksp.incremental=false
+```
+Incremental KSP processing remains disabled while Gradle
+configuration caching remains enabled.
+
+The workaround may increase symbol processing and
+incremental build duration.
+
+The underlying cause has not been conclusively identified.
+
+Reevaluate the workaround after compatible KSP, Kotlin
+or Gradle updates.
+
+Resolution requires successful repeated builds with
+incremental KSP processing enabled, including builds
+after source changes.
+
+Status remains Open.
+
 
 ### TD-002: Reactive Snapshot Consistency
 
@@ -155,6 +188,22 @@ account balances, dashboard summaries and budget progress.
 
 Status remains Open.
 
+```markdown
+Financial analytics combines independently observed
+transaction and category collections.
+
+These observations are not guaranteed to represent the
+same atomic database snapshot.
+
+Missing category metadata is handled without excluding
+historical financial transactions.
+
+Evaluate consistent transactional observation across
+financial features.
+
+Status remains Open.
+```
+
 ### TD-003: Balance Overflow Prevention
 
 BigInteger prevents intermediate arithmetic overflow.
@@ -188,6 +237,23 @@ incomplete.
 
 Status remains Open.
 
+Financial analytics introduces shared cash flow calculation
+using BigInteger intermediate arithmetic.
+
+Unrepresentable monetary results are isolated and
+represented as unavailable values.
+
+Category breakdowns, monthly trends and period comparisons
+preserve the unavailable monetary result representation.
+
+CSV reports represent unavailable monetary values using
+empty fields.
+
+Write-time financial overflow prevention remains
+unresolved.
+
+Status remains Open.
+
 ### TD-004: Observation Recovery
 
 ViewModels expose error states when repository observation
@@ -216,6 +282,17 @@ automated tests.
 
 Recovery behavior across remaining affected ViewModels
 requires further evaluation.
+
+Status remains In Progress.
+
+AnalyticsViewModel introduces explicit error states and
+manual retry support for reactive financial observation.
+
+Automated tests cover analytics observation failure and
+successful retry.
+
+Automatic recovery and consistent observation behavior
+across all affected ViewModels remain to be evaluated.
 
 Status remains In Progress.
 
@@ -254,6 +331,30 @@ aggregation or shared calculation caching.
 
 Status remains Open.
 
+Financial analytics observes the complete transaction
+and category collections.
+
+Financial summaries, category breakdowns, monthly trends
+and period comparisons are recalculated when relevant
+observed data changes.
+
+Computation is performed outside the main UI thread.
+
+However, processing and memory costs may increase with
+large transaction histories and multiple currencies.
+
+Benchmark representative datasets before introducing:
+
+- Database-level aggregation.
+- Period-bounded repository queries.
+- Shared financial aggregation caching.
+- Incremental analytics calculation.
+
+Preserve financial accuracy and reactive behavior when
+introducing optimizations.
+
+Status remains Open.
+
 ### TD-007: Monthly Rollover Test Coverage
 
 Automated tests verify monthly period transitions,
@@ -265,6 +366,22 @@ filtering independently.
 An integration test that verifies automatic financial
 summary recalculation during a live month transition
 remains to be implemented.
+
+Financial analytics includes automated coverage for
+calendar-month boundaries, custom periods, leap years,
+timezone conversion and daylight saving transitions.
+
+Analytics period selection is maintained in ViewModel
+state.
+
+Automatic live month rollover, midnight date preset
+refresh and timezone change handling require further
+evaluation.
+
+Add integration coverage for long-running analytics
+sessions across calendar and timezone boundaries.
+
+Status remains Open.
 
 ### TD-008: Budget Period Navigation Consistency
 
@@ -323,6 +440,112 @@ integration test coverage.
 
 Verify concurrent persistence operations and reactive
 updates against the real Room implementation.
+
+### TD-012: Analytics Process Death State Restoration
+
+Analytics period and currency selection are maintained
+in ViewModel state.
+
+Configuration changes preserve active ViewModel state,
+but process death restoration is not guaranteed.
+
+Evaluate SavedStateHandle for restoring the selected
+reporting period and currency.
+
+Validate restored values against available financial data.
+
+Add process recreation test coverage.
+
+Priority: Low.
+
+Status: Open.
+
+### TD-013: CSV Export Lifecycle and Pending Report Restoration
+
+AnalyticsExportViewModel captures a pending financial
+report snapshot before launching Android document
+creation.
+
+The snapshot is currently retained in memory.
+
+Process death while the document creation flow is active
+may result in the pending report being lost.
+
+The activity result launcher is associated with the
+export presentation component.
+
+Evaluate stable launcher ownership and lifecycle behavior
+during navigation, recomposition and process recreation.
+
+Avoid persisting sensitive report contents unnecessarily.
+
+Provide explicit recovery or cancellation feedback when
+an interrupted export cannot be resumed safely.
+
+Add lifecycle and process recreation test coverage.
+
+Priority: Medium.
+
+Status: Open.
+
+### TD-014: CSV Export Failure Cleanup and Partial Document Handling
+
+CSV reports are written directly to user-selected
+documents through Android ContentResolver.
+
+An IO failure, cancellation or interrupted process may
+leave an empty or partially written destination document.
+
+Expected export failures are represented through
+AnalyticsExportState.Error.
+
+Automatic cleanup of incomplete destination documents
+is not currently guaranteed.
+
+Evaluate safe cleanup and temporary document strategies
+without risking deletion of existing user files.
+
+Document provider capabilities and permissions must be
+respected.
+
+Add interrupted write, cancellation and partial write
+test coverage.
+
+Priority: Medium.
+
+Status: Open.
+
+### TD-015: External Document Provider Integration Coverage
+
+CSV report generation and export ViewModel behavior are
+covered by automated test cases.
+
+Android file writer instrumentation tests target
+application-owned temporary files through ContentResolver.
+
+Manual validation covers the Android Storage Access
+Framework document creation flow.
+
+Additional automated coverage is required for external
+document providers.
+
+Evaluate:
+
+- Content URI permission failures.
+- Unavailable document providers.
+- Null output streams.
+- Provider-specific write and truncation behavior.
+- Interrupted document creation.
+- Destination selection cancellation.
+- Export lifecycle changes.
+- Partial document cleanup.
+
+Verify behavior without requiring paid services or
+external user accounts.
+
+Priority: Medium.
+
+Status: Open.
 
 ## Repository Governance
 
