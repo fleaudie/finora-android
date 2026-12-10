@@ -94,13 +94,23 @@ The Android SDK package identifier differs from the numeric API level used in th
 | Component | Version |
 |---|---|
 | Room | 2.8.4 |
-| Database Schema | 3 |
+| Database Schema | 4 |
 | Room Symbol Processing | KSP |
+| Jetpack Preferences DataStore | 1.1.7 |
 
-Room is used for account, category and transaction
-persistence.
+Room is used for account, category, transaction and
+budget persistence.
 
 Database migrations preserve existing financial data.
+
+Jetpack Preferences DataStore is used for persistent
+application preferences.
+
+Financial records and application preferences are
+stored independently.
+
+Resetting application preferences does not modify
+the Room financial database.
 
 ## Asynchronous Programming
 
@@ -115,10 +125,9 @@ presentation.
 
 ## Planned Technologies
 
-- DataStore for application preferences.
-
 Additional technologies will be evaluated when required
-by product functionality.
+by product functionality, including local backup and
+restore.
 
 All selections must remain compatible with the project's
 zero-cost development requirements.

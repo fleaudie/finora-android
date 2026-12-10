@@ -11,6 +11,7 @@ import com.fleaudie.finora.feature.analytics.AnalyticsScreen
 import com.fleaudie.finora.feature.budget.BudgetScreen
 import com.fleaudie.finora.feature.categories.CategoriesScreen
 import com.fleaudie.finora.feature.dashboard.DashboardScreen
+import com.fleaudie.finora.feature.settings.SettingsScreen
 import com.fleaudie.finora.feature.transactions.AddTransactionScreen
 import com.fleaudie.finora.feature.transactions.TransactionsScreen
 
@@ -66,6 +67,10 @@ private fun NavGraphBuilder.topLevelDestinations(navController: NavHostControlle
 
     composable(FinoraDestination.ANALYTICS.route) {
         AnalyticsScreen()
+    }
+
+    composable(FinoraDestination.SETTINGS.route) {
+        SettingsScreen()
     }
 }
 

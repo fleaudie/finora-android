@@ -37,7 +37,7 @@ The project emphasizes maintainability, scalability, privacy, and a modern Andro
 - [x] Financial dashboard
 - [x] Budget planning and tracking
 - [x] Financial analytics and reports
-- [ ] Application settings
+- [x] Application settings
 - [ ] Local backup and restore
 
 ## Technology Stack
@@ -50,7 +50,7 @@ The project emphasizes maintainability, scalability, privacy, and a modern Andro
 | Architecture | Clean Architecture, MVVM, UDF |
 | Dependency Injection | Hilt |
 | Symbol Processing | KSP |
-| Preferences | DataStore (planned) |
+| Preferences | Jetpack Preferences DataStore |
 | Build System | Gradle Kotlin DSL |
 | Dependency Management | Gradle Version Catalog |
 | Static Analysis | Detekt |
@@ -114,7 +114,29 @@ The project uses the Gradle Wrapper. A separate Gradle installation is not requi
 Run the following commands from the project root.
 ### Instrumented Tests
 
-Run with a connected Android device or emulator.
+Run instrumentation tests using a dedicated test emulator
+or a disposable Android device.
+
+> **Warning:** Instrumentation test execution may uninstall
+> the target application and remove its local application data.
+> Never run instrumentation tests on a device containing
+> important financial records.
+
+Recommended local device configuration:
+
+| Device | Purpose |
+|---|---|
+| Pixel_7 | Development and manual testing |
+| Finora_Test | Automated instrumentation testing |
+
+Stop the development emulator before running connected
+instrumentation tests.
+
+Only disposable test data should be stored on the
+instrumentation testing device.
+
+Verify connected devices before executing instrumentation
+tests.
 
 Windows:
 
@@ -240,6 +262,16 @@ Implemented functionality includes:
   mitigation.
 - Export progress, success and error states.
 - Offline financial analytics and local report export.
+- Application settings and preferences management.
+- Persistent System, Light and Dark appearance modes.
+- Reactive application-wide theme management.
+- System status and navigation bar theme synchronization.
+- Offline preference persistence using Jetpack DataStore.
+- Application name and version information.
+- Preference reset with explicit user confirmation.
+- Financial data isolation from application preferences.
+- Settings loading, saving and error states.
+- Preference observation retry and recovery.
 
 Transaction management has passed local build, unit test,
 static analysis, instrumented test and manual end-to-end
@@ -275,6 +307,45 @@ and offline behavior.
 Financial analytics and reporting do not require additional
 database migrations, storage permissions or paid services.
 Room schema version 4 remains unchanged.
+
+Application settings validation includes 60 additional
+unit test cases and 20 additional instrumentation
+test cases.
+
+Manual validation includes:
+
+- 10 successful financial data persistence regression checks.
+- 24 successful settings UI and navigation smoke checks.
+- 64 successful final end-to-end checks.
+
+Validation covers preference persistence, reactive theme
+updates, system appearance synchronization, navigation,
+application information, reset confirmation, offline
+behavior and financial data preservation.
+
+Application settings are persisted independently from
+financial records using Jetpack Preferences DataStore.
+
+Resetting application preferences does not reset the
+financial database.
+
+Room schema version 4 remains unchanged.
+
+A controlled instrumentation test investigation confirmed
+that connected test execution can uninstall the target
+application in the local development environment.
+
+Dedicated development and testing emulators are required
+to prevent instrumentation-related loss of development data.
+
+The current automated test inventory includes:
+
+| Test Type | Count |
+|---|---:|
+| Unit tests | 285 |
+| Integration smoke tests | 8 |
+| Instrumentation tests | 48 |
+| Total | 341 |
 
 Known limitations are documented in the technical debt
 register.

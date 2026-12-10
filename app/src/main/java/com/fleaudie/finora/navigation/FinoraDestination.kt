@@ -6,6 +6,7 @@ import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.AccountBox
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.fleaudie.finora.R
 
@@ -33,6 +34,11 @@ enum class FinoraDestination(
         route = "analytics",
         labelRes = R.string.nav_insights,
         icon = Icons.Default.Info,
+    ),
+    SETTINGS(
+        route = "settings",
+        labelRes = R.string.nav_settings,
+        icon = Icons.Default.Settings,
     ),
 }
 

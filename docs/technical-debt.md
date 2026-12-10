@@ -93,6 +93,10 @@ resolved before production use.
 | TD-013 | CSV export lifecycle and pending report restoration | Medium | Open |
 | TD-014 | CSV export failure cleanup and partial document handling | Medium | Open |
 | TD-015 | External document provider integration coverage | Medium | Open |
+| TD-016 | Initial theme startup consistency | Low | Open |
+| TD-017 | Settings observation failure recovery coverage | Medium | Open |
+| TD-018 | Instrumentation device isolation enforcement | High | In Progress |
+| TD-019 | Theme and system bar compatibility coverage | Low | Open |
 
 ### TD-001: KSP Snapshot Instability
 
@@ -175,8 +179,6 @@ collection for dashboard financial summaries.
 This reduces calculation-level inconsistencies but does
 not guarantee atomic account and transaction snapshots.
 
-Status remains Open.
-
 Budget management introduces an additional combination
 of independent budget and transaction repository flows.
 
@@ -185,8 +187,6 @@ different database snapshots.
 
 Evaluate a shared atomic observation strategy across
 account balances, dashboard summaries and budget progress.
-
-Status remains Open.
 
 ```markdown
 Financial analytics combines independently observed
@@ -200,9 +200,9 @@ historical financial transactions.
 
 Evaluate consistent transactional observation across
 financial features.
-
-Status remains Open.
 ```
+Status remains Open.
+
 
 ### TD-003: Balance Overflow Prevention
 
@@ -234,8 +234,6 @@ produce a budget observation error.
 
 Atomic write-time financial validation remains
 incomplete.
-
-Status remains Open.
 
 Financial analytics introduces shared cash flow calculation
 using BigInteger intermediate arithmetic.
@@ -271,8 +269,6 @@ successful recovery and repeated observation failures.
 Equivalent recovery behavior across other affected
 ViewModels remains to be evaluated.
 
-Status: In Progress.
-
 BudgetViewModel and DashboardBudgetViewModel introduce
 explicit observation error states and manual retry
 support.
@@ -283,8 +279,6 @@ automated tests.
 Recovery behavior across remaining affected ViewModels
 requires further evaluation.
 
-Status remains In Progress.
-
 AnalyticsViewModel introduces explicit error states and
 manual retry support for reactive financial observation.
 
@@ -293,6 +287,20 @@ successful retry.
 
 Automatic recovery and consistent observation behavior
 across all affected ViewModels remain to be evaluated.
+
+Application settings introduces explicit retry support
+for recoverable preference observation failures.
+
+Global theme observation automatically retries IO
+failures while retaining the current theme state.
+
+Settings presentation exposes read errors and allows
+the user to retry observation.
+
+Additional recovery coverage remains necessary for
+failures occurring after successful initial observation.
+
+See TD-017 for settings-specific recovery limitations.
 
 Status remains In Progress.
 
@@ -328,8 +336,6 @@ perform overlapping calculations.
 Benchmark representative budget counts and transaction
 history sizes before introducing database-level
 aggregation or shared calculation caching.
-
-Status remains Open.
 
 Financial analytics observes the complete transaction
 and category collections.
@@ -544,6 +550,120 @@ Verify behavior without requiring paid services or
 external user accounts.
 
 Priority: Medium.
+
+Status: Open.
+
+### TD-016: Initial Theme Startup Consistency
+
+AppThemeViewModel initially exposes ThemeMode.SYSTEM
+while persisted application preferences are being loaded.
+
+Users with an explicit LIGHT or DARK preference may
+briefly observe the system appearance during application
+startup.
+
+Evaluate startup theme initialization and splash screen
+coordination.
+
+Avoid blocking the main thread or introducing synchronous
+preference reads.
+
+Add cold startup appearance validation.
+
+Priority: Low.
+
+Status: Open.
+
+### TD-017: Settings Observation Failure Recovery Coverage
+
+SettingsViewModel exposes recoverable preference read
+errors and supports explicit retry.
+
+AppThemeViewModel automatically retries IO observation
+failures with a one-second delay.
+
+Initial observation failures and successful recovery
+are covered by automated tests.
+
+Additional coverage is required for:
+
+- IO failures after successful initial observation.
+- Repeated observation failures.
+- Recovery during application lifecycle changes.
+- Preference file corruption handling.
+- Cancellation during preference operations.
+- Long-running retry behavior.
+
+Evaluate recovery strategies without silently deleting
+user preferences.
+
+Priority: Medium.
+
+Status: Open.
+
+### TD-018: Instrumentation Device Isolation Enforcement
+
+Local development data loss was investigated during
+application settings development.
+
+A controlled connectedDebugAndroidTest execution
+confirmed that the target application was uninstalled
+after test completion.
+
+The application package and its private database
+directory were no longer accessible through ADB.
+
+The test did not execute financial data deletion
+operations.
+
+Development and instrumentation testing environments
+must remain separate.
+
+Current mitigation:
+
+- Use Pixel_7 for development and manual testing.
+- Use a dedicated Finora_Test emulator for
+  instrumentation testing.
+- Stop the development emulator before connected
+  instrumentation test execution.
+- Store disposable data only on test devices.
+- Verify connected devices before executing tests.
+
+Automated enforcement is not currently implemented.
+
+Evaluate a local test execution script or Gradle
+preflight validation that prevents instrumentation
+execution against protected development devices.
+
+Previously lost development records were not restored.
+
+Priority: High.
+
+Status: In Progress.
+
+### TD-019: Theme and System Bar Compatibility Coverage
+
+Application appearance supports SYSTEM, LIGHT and DARK
+modes.
+
+MainActivity synchronizes status bar and navigation
+bar appearance with the resolved application theme.
+
+Manual validation covers the current development
+emulator configuration.
+
+Additional compatibility coverage is required for:
+
+- Supported Android API levels.
+- Gesture navigation.
+- Three-button navigation.
+- Different screen sizes.
+- System contrast enforcement.
+- Accessibility font scaling.
+- Activity recreation.
+- Device-specific system bar behavior.
+
+Priority: Low.
 
 Status: Open.
 

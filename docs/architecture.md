@@ -169,7 +169,11 @@ data preservation.
 - Transfer records reference both source and destination
   accounts.
 
-DataStore remains planned for application preferences.
+Jetpack Preferences DataStore is used for persistent
+application preferences.
+
+Application preferences are stored independently from
+the Room financial database.
 
 ## Shared Models
 
@@ -885,3 +889,239 @@ end-to-end regression testing.
   reporting are outside the current implementation scope.
 
 See the Technical Debt Register for deferred improvements.
+
+## Application Settings Architecture
+
+Application settings provide persistent, offline-first
+configuration of application appearance and preferences.
+
+The implementation follows existing Clean Architecture,
+MVVM and Unidirectional Data Flow principles.
+
+### Core Models
+
+The core model module defines:
+
+- ApplicationSettings
+- ThemeMode
+
+Supported appearance modes:
+
+| Mode | Behavior |
+|---|---|
+| SYSTEM | Follows the current Android system appearance |
+| LIGHT | Forces the application light theme |
+| DARK | Forces the application dark theme |
+
+SYSTEM is the default appearance mode.
+
+Core settings models remain independent of Android
+framework APIs.
+
+### Domain Use Cases
+
+The domain layer defines the SettingsRepository contract
+and the following use cases:
+
+- ObserveSettingsUseCase
+- UpdateThemeModeUseCase
+- ResetSettingsUseCase
+
+The domain layer does not depend on DataStore or Android
+framework implementations.
+
+### Persistence
+
+SettingsRepositoryImpl implements SettingsRepository
+using Jetpack Preferences DataStore.
+
+The DataStore instance is provided as a singleton through
+Hilt dependency injection.
+
+Storage configuration:
+
+| Property | Value |
+|---|---|
+| DataStore name | finora_settings |
+| Preference key | theme_mode |
+| Stored value | ThemeMode enum name |
+| Default value | SYSTEM |
+
+Unknown or missing theme values are mapped to SYSTEM.
+
+Settings observation uses Kotlin Flow and suppresses
+duplicate mapped settings emissions.
+
+Application preferences are stored separately from
+financial records.
+
+ResetSettingsUseCase clears application preferences only.
+
+Room schema version 4 remains unchanged.
+
+No database migrations or additional Android permissions
+are required.
+
+### Reactive Data Flow
+
+```mermaid
+flowchart TD
+    UI[Settings UI] --> ACTION[SettingsAction]
+    ACTION --> VM[SettingsViewModel]
+    VM --> UC[Settings Use Cases]
+    UC --> CONTRACT[SettingsRepository]
+    CONTRACT --> IMPL[SettingsRepositoryImpl]
+    IMPL --> DS[Preferences DataStore]
+    DS --> FLOW[ApplicationSettings Flow]
+    FLOW --> VM
+    VM --> STATE[SettingsUiState]
+    STATE --> UI
+    FLOW --> THEME[AppThemeViewModel]
+    THEME --> ROOT[MainActivity]
+    ROOT --> APP[FinoraTheme]
+```
+
+DataStore remains the source of truth for persisted
+application preferences.
+
+The presentation layer observes repository state instead
+of maintaining independent persisted preference values.
+
+### Presentation
+
+SettingsViewModel manages:
+
+- Settings observation.
+- Theme selection.
+- Loading state.
+- Saving state.
+- Reset confirmation.
+- Read error recovery.
+- Preference operation errors.
+
+Concurrent preference modifications are blocked while
+a settings operation is active.
+
+SettingsScreen renders immutable SettingsUiState and
+dispatches SettingsAction values.
+
+The screen contains:
+
+- Appearance settings.
+- Application information.
+- Reset preferences controls.
+- Loading and error feedback.
+
+Application version information is obtained through
+Android package metadata.
+
+### Application Theme Integration
+
+AppThemeViewModel observes application settings
+independently from SettingsScreen.
+
+The selected ThemeMode is resolved against the current
+Android system appearance.
+
+MainActivity applies the resolved theme to FinoraTheme
+and synchronizes system bar appearance.
+
+The application theme remains reactive across all
+navigation destinations.
+
+Recoverable IO observation failures are retried with
+a one-second delay.
+
+The initial theme mode is SYSTEM until persisted
+preferences become available.
+
+### Navigation
+
+Settings is registered as a top-level navigation
+destination.
+
+Existing financial destinations and the Add Transaction
+action remain available.
+
+Settings navigation does not require changes to
+financial repository contracts.
+
+### Financial Data Safety
+
+Application preferences and financial persistence have
+independent storage responsibilities.
+
+Changing or resetting application preferences must not
+modify:
+
+- Accounts.
+- Transactions.
+- Categories.
+- Budgets.
+- Financial balances.
+- Historical financial reports.
+
+Reset preferences requires explicit user confirmation.
+
+Application preference reset is not equivalent to
+application data deletion, database reset or financial
+backup restoration.
+
+### Testing Strategy
+
+Application settings introduces:
+
+- 12 domain and model unit tests.
+- 18 DataStore and repository unit tests.
+- 30 presentation and theme unit tests.
+- 20 instrumentation tests.
+
+Repository tests use temporary DataStore files.
+
+Presentation tests use fake repository implementations.
+
+Compose UI tests validate rendering and user actions.
+
+Navigation tests validate access to the real application
+settings destination.
+
+Financial data safety instrumentation tests use an
+isolated in-memory Room database.
+
+Manual validation covers 64 final end-to-end checks,
+24 settings UI smoke checks and 10 financial persistence
+regression checks.
+
+### Instrumentation Environment Isolation
+
+A controlled local investigation confirmed that
+connectedDebugAndroidTest execution can uninstall
+the target application after test completion.
+
+Uninstalling the application can remove its private
+Room and DataStore files.
+
+This behavior was reproduced using an isolated
+settings UI test that did not perform financial
+data deletion.
+
+Development and instrumentation testing must use
+separate Android virtual devices.
+
+The development emulator retains manual test records.
+
+The instrumentation emulator contains disposable
+test data only.
+
+### Limitations
+
+- The initial SYSTEM theme may be briefly displayed
+  before persisted preferences are loaded.
+- Additional observation failure and recovery coverage
+  is required.
+- Device-specific system bar behavior requires ongoing
+  compatibility validation.
+- Automated enforcement of dedicated instrumentation
+  device usage is not currently implemented.
+- Local backup and restore remain separate planned
+  product functionality.
