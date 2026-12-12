@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted; encryption and platform privacy policy updated by [ADR-009](0009-release-hardening.md).
 
 ## Date
 

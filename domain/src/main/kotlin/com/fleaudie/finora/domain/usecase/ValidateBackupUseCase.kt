@@ -32,6 +32,26 @@ class ValidateBackupUseCase {
         }
 
         validateUniqueBudgets(backup.data.budgets)
+        validateBalances(backup.data)
+    }
+
+    private fun validateBalances(data: FinancialBackupData) {
+        val history = mutableMapOf<String, MutableList<Transaction>>()
+        data.transactions.forEach { transaction ->
+            history.getOrPut(transaction.accountId) { mutableListOf() }.add(transaction)
+            transaction.destinationAccountId?.let { destination ->
+                history.getOrPut(destination) { mutableListOf() }.add(transaction)
+            }
+        }
+
+        val calculateBalance = CalculateAccountBalanceUseCase()
+        data.accounts.forEach { account ->
+            try {
+                calculateBalance(account, history[account.id].orEmpty())
+            } catch (exception: ArithmeticException) {
+                throw IllegalArgumentException("Backup account balance exceeds supported range.", exception)
+            }
+        }
     }
 
     private fun validateMetadata(backup: FinancialBackup) {

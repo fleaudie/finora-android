@@ -73,7 +73,7 @@ class BackupResultDialogTest {
 
         composeRule
             .onNodeWithText(
-                "The selected file is not a valid or supported Finora backup.",
+                "Incorrect password or invalid, damaged or unsupported backup.",
             ).assertIsDisplayed()
     }
 

@@ -558,8 +558,7 @@ and transaction repository flows.
 Large transaction histories may require optimized
 database-level aggregation.
 
-Unrepresentable monetary results require additional
-financial correctness hardening.
+Unrepresentable spending and remaining amounts are isolated as nullable Money values; status and usage percentage remain available.
 
 Recurring budgets, budget notifications, forecasting and
 currency conversion are outside the current scope.
@@ -1303,7 +1302,7 @@ Malformed UTF-8 content is rejected.
 Backup content is validated independently of document
 provider MIME type declarations.
 
-Exported JSON files are not encrypted or authenticated.
+New exported JSON envelopes are encrypted and authenticated using AES-256-GCM. Legacy plaintext imports remain unauthenticated.
 
 Users are informed that backup files contain financial
 information and must be stored securely.
@@ -1354,7 +1353,7 @@ Room database schema versions.
 
 ### Limitations
 
-- Backup files are not encrypted or authenticated.
+- Legacy plaintext backups remain importable and are not authenticated.
 - Restore replaces existing financial records.
 - Backup merging is not supported.
 - Finora does not implement scheduled or automatic
@@ -1365,5 +1364,10 @@ Room database schema versions.
 - Additional large backup memory profiling is required.
 - External document provider compatibility requires
   ongoing validation.
-- Android platform-managed backup rules require an
-  explicit privacy and production readiness review.
+- Android platform backup is disabled with explicit exclusion rules; OEM behavior requires further device coverage.
+
+## Release 1.0.0 hardening
+
+Account saves and transaction creates, updates and deletes validate resulting balances inside Room transactions. Backup validation checks resulting account balances before restore. Money validates currency codes using java.util.Currency and rejects currencies with unsupported precision.
+
+BackupEncryption in the app layer wraps the existing version-1 financial JSON in a versioned encrypted envelope. PBKDF2-HMAC-SHA256 uses 600,000 iterations and a random 16-byte salt; AES-256-GCM uses a random 12-byte nonce and a 128-bit authentication tag. New passwords must contain 12–256 characters. Legacy plaintext restore is supported with an empty password. The 20 MiB limit applies to the encoded document. The database is not encrypted by this mechanism. See ADR-009 for trade-offs.

@@ -37,6 +37,15 @@ interface TransactionDao {
     @Query(
         """
         SELECT * FROM transactions
+        WHERE account_id = :accountId
+           OR destination_account_id = :accountId
+        """,
+    )
+    suspend fun getTransactionsByAccount(accountId: String): List<TransactionEntity>
+
+    @Query(
+        """
+        SELECT * FROM transactions
         WHERE id = :id
         """,
     )

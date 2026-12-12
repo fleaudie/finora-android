@@ -46,15 +46,9 @@ class CalculateBudgetProgressUseCase {
         return BudgetProgress(
             budget = budget,
             spentAmount =
-                Money(
-                    amountInMinorUnits = spentAmount.longValueExact(),
-                    currencyCode = budget.amount.currencyCode,
-                ),
+                toMoneyOrNull(spentAmount, budget.amount.currencyCode),
             remainingAmount =
-                Money(
-                    amountInMinorUnits = remainingAmount.longValueExact(),
-                    currencyCode = budget.amount.currencyCode,
-                ),
+                toMoneyOrNull(remainingAmount, budget.amount.currencyCode),
             usagePercentage = usagePercentage,
             status =
                 calculateStatus(
@@ -63,6 +57,16 @@ class CalculateBudgetProgressUseCase {
                 ),
         )
     }
+
+    private fun toMoneyOrNull(
+        amount: BigInteger,
+        currencyCode: String,
+    ): Money? =
+        try {
+            Money(amount.longValueExact(), currencyCode)
+        } catch (_: ArithmeticException) {
+            null
+        }
 
     private fun calculateSpentAmount(
         budget: Budget,

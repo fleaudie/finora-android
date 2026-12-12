@@ -55,15 +55,18 @@ class BackupViewModel
 
         fun onAction(action: BackupAction) {
             when (action) {
-                is BackupAction.CreateBackup -> createBackupFile(action.uri)
-                is BackupAction.SelectRestoreFile -> readBackupFile(action.uri)
+                is BackupAction.CreateBackup -> createBackupFile(action.uri, action.password)
+                is BackupAction.SelectRestoreFile -> readBackupFile(action.uri, action.password)
                 BackupAction.ConfirmRestore -> confirmRestore()
                 BackupAction.CancelRestore -> cancelRestore()
                 BackupAction.DismissResult -> dismissResult()
             }
         }
 
-        private fun createBackupFile(uri: String) {
+        private fun createBackupFile(
+            uri: String,
+            password: String,
+        ) {
             if (_uiState.value != BackupUiState.Idle) {
                 return
             }
@@ -75,7 +78,7 @@ class BackupViewModel
                 executeOperation(BackupError.CREATE_FAILED) {
                     val content =
                         withContext(computationDispatcher) {
-                            createBackup(currentTimeMillis())
+                            BackupEncryption.encrypt(createBackup(currentTimeMillis()), password)
                         }
 
                     writeBackupFile(uri, content)
@@ -94,7 +97,10 @@ class BackupViewModel
             }
         }
 
-        private fun readBackupFile(uri: String) {
+        private fun readBackupFile(
+            uri: String,
+            password: String,
+        ) {
             if (_uiState.value != BackupUiState.Idle) {
                 return
             }
@@ -108,16 +114,19 @@ class BackupViewModel
                 executeOperation(BackupError.READ_FAILED) {
                     val content = fileHandler.read(uri)
 
-                    prepareRestorePreview(content)
+                    prepareRestorePreview(content, password)
                 }
             }
         }
 
-        private suspend fun prepareRestorePreview(content: String) {
+        private suspend fun prepareRestorePreview(
+            content: String,
+            password: String,
+        ) {
             executeOperation(BackupError.INVALID_BACKUP) {
                 val preview =
                     withContext(computationDispatcher) {
-                        previewBackup(content)
+                        previewBackup(BackupEncryption.decrypt(content, password))
                     }
 
                 pendingPreview = preview
@@ -182,6 +191,8 @@ class BackupViewModel
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: IOException) {
+                handleOperationFailure(exception, fallbackError)
+            } catch (exception: java.security.GeneralSecurityException) {
                 handleOperationFailure(exception, fallbackError)
             } catch (exception: SecurityException) {
                 handleOperationFailure(exception, fallbackError)

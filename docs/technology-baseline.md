@@ -37,8 +37,8 @@ Gradle Daemon JVM requirements are managed through `gradle/gradle-daemon-jvm.pro
 | Target SDK | 37 |
 | Minimum SDK | 26 |
 | SDK Platform Package | platforms;android-37.0 |
-| Version Code | 1 |
-| Version Name | 0.1.0-alpha |
+| Version Code | 2 |
+| Version Name | 1.0.0 |
 
 The Android SDK package identifier differs from the numeric API level used in the Gradle configuration.
 
@@ -152,7 +152,7 @@ approved Kotlin compiler version.
 | Backup MIME Type | application/json |
 | Maximum Backup Size | 20 MiB |
 | Restore Strategy | Atomic financial data replacement |
-| Backup Encryption | Not implemented |
+| Backup Encryption | AES-256-GCM; PBKDF2-HMAC-SHA256 (600,000 iterations) |
 
 Local backup and restore uses platform-provided document
 creation and selection APIs.
@@ -195,3 +195,7 @@ zero-cost development requirements.
 - [CI Workflow](../.github/workflows/ci.yml)
 
 This document must be updated whenever the approved technology baseline changes.
+
+## Release configuration
+
+R8 minification and resource shrinking are enabled. Local release signing uses ignored `keystore.properties` and a private keystore; without these, the release build may be unsigned. No new cryptographic dependency is required.

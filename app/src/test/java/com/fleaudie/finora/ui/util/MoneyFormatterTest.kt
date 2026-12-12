@@ -91,4 +91,20 @@ class MoneyFormatterTest {
 
         assertEquals(money, result)
     }
+
+    @Test
+    fun `three digit currency preserves precision`() {
+        assertEquals(Money(1234L, "KWD"), MoneyFormatter.parse("1.234", "KWD"))
+        assertNull(MoneyFormatter.parse("1.2345", "KWD"))
+    }
+
+    @Test
+    fun `long boundaries survive round trip`() {
+        for (currency in listOf("JPY", "TRY", "KWD")) {
+            for (amount in listOf(Long.MIN_VALUE, Long.MAX_VALUE)) {
+                val money = Money(amount, currency)
+                assertEquals(money, MoneyFormatter.parse(MoneyFormatter.toInput(money), currency))
+            }
+        }
+    }
 }

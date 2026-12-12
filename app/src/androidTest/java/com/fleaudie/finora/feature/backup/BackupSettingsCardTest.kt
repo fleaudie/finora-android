@@ -62,7 +62,7 @@ class BackupSettingsCardTest {
 
         composeRule
             .onNodeWithText(
-                "Backup files are not encrypted. Keep them in a safe location.",
+                "New backups are encrypted. Keep your password safe; it cannot be recovered. Older backups may be unencrypted.",
             ).assertIsDisplayed()
     }
 

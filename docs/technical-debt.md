@@ -27,7 +27,7 @@ Technical debt must remain visible, traceable, and subject to periodic review.
 
 ### Resolution Notes
 
-- F005: Review release optimization before production distribution.
+- F005: R8 and resource shrinking are enabled in v1.0.0; release smoke testing was reported successful. Broader optimization profiling remains open.
 - F012: Investigate native library stripping requirements and tooling.
 - F014: Evaluate dependency updates through dedicated maintenance tasks.
 - F015: Remove unused resources during project cleanup.
@@ -37,7 +37,7 @@ Technical debt must remain visible, traceable, and subject to periodic review.
 
 | ID | Description | Status |
 |---|---|---|
-| FIN-004-TD001 | ISO 4217 currency validation | In Progress |
+| FIN-004-TD001 | ISO 4217 currency validation | Resolved |
 | FIN-004-TD002 | Currency-specific decimal precision | In Progress |
 
 ### Resolution Notes
@@ -45,8 +45,7 @@ Technical debt must remain visible, traceable, and subject to periodic review.
 - TD001: Account and transaction use cases perform currency
   validation using java.util.Currency. Transaction validation
   rejects currencies without supported fractional precision.
-  Centralized validation across all monetary entry points
-  remains incomplete.
+  Money now centrally validates codes and supported precision using java.util.Currency; platform currency data remains the source of truth.
 
 - TD002: Money uses integer minor units. Monetary input and
   formatting respect currency-specific fractional digits.
@@ -54,8 +53,7 @@ Technical debt must remain visible, traceable, and subject to periodic review.
   rounded. Comprehensive monetary policy and future
   conversion rounding rules remain to be defined.
 
-Both items have been partially addressed during core
-financial feature development.
+TD001 is implemented and its 21 model tests were reported successful. TD002 remains in progress; future conversion and rounding policy is outside v1.0.0.
 
 Remaining financial correctness requirements must be
 resolved before production use.
@@ -80,13 +78,13 @@ resolved before production use.
 |---|---|---|-------------|
 | TD-001 | KSP incremental compilation snapshot instability | Medium | Open        |
 | TD-002 | Non-atomic account and transaction Flow snapshots | High | Open        |
-| TD-003 | Balance overflow prevention during writes | High | Open        |
+| TD-003 | Balance overflow prevention during writes | High | Resolved |
 | TD-004 | Reactive observation recovery after upstream failures | Medium | In Progress |
 | TD-005 | Deprecated Compose icon references | Low | Open        |
 | TD-006 | Financial aggregation scalability | Medium | Open        |
 | TD-007 | End-to-end monthly rollover test coverage | Low | Open        |
 | TD-008 | Dashboard-to-budget period navigation consistency | Low | Open |
-| TD-009 | Budget progress overflow isolation | High | Open |
+| TD-009 | Budget progress overflow isolation | High | Resolved |
 | TD-010 | Budget screen process death state restoration | Low | Open |
 | TD-011 | Budget repository concurrency and reactive integration coverage | Medium | Open |
 | TD-012 | Analytics process death state restoration | Low | Open |
@@ -97,13 +95,13 @@ resolved before production use.
 | TD-017 | Settings observation failure recovery coverage | Medium | Open |
 | TD-018 | Instrumentation device isolation enforcement | High | In Progress |
 | TD-019 | Theme and system bar compatibility coverage | Low | Open |
-| TD-020 | Backup encryption and authenticity | High | Open |
+| TD-020 | Backup encryption and authenticity | High | In Progress |
 | TD-021 | Backup memory consumption and scalability | Medium | Open |
 | TD-022 | Backup lifecycle and process death recovery | Medium | Open |
 | TD-023 | Backup format evolution and compatibility | Medium | Open |
 | TD-024 | Kotlinx Serialization IDE diagnostics | Low | Open |
-| TD-025 | Android platform backup privacy configuration | High | Open |
-| TD-026 | Backup validation hardening | High | Open |
+| TD-025 | Android platform backup privacy configuration | High | In Progress |
+| TD-026 | Backup validation hardening | High | In Progress |
 
 ### TD-001: KSP Snapshot Instability
 
@@ -213,51 +211,9 @@ Status remains Open.
 
 ### TD-003: Balance Overflow Prevention
 
-BigInteger prevents intermediate arithmetic overflow.
+Account saves and transaction create/update/delete validate final balances within Room transactions. Backup validation rejects unrepresentable account balances. Existing corrupt records are not automatically repaired; aggregation scalability remains TD-006.
 
-Results outside Long limits are reported as unavailable,
-and the observation flow remains operational.
-
-However, persistence operations do not currently prevent
-all writes that could produce unrepresentable balances.
-
-Evaluate atomic financial validation during transaction
-and account writes before production use.
-
-Dashboard financial summaries also use BigInteger for
-intermediate arithmetic.
-
-Unrepresentable aggregate values are displayed as
-unavailable without terminating the dashboard observation.
-
-Write-time overflow prevention remains unresolved.
-
-Budget progress calculations use BigInteger for
-intermediate arithmetic and exact conversion to Long
-for monetary results.
-
-Unrepresentable spending or remaining amounts may
-produce a budget observation error.
-
-Atomic write-time financial validation remains
-incomplete.
-
-Financial analytics introduces shared cash flow calculation
-using BigInteger intermediate arithmetic.
-
-Unrepresentable monetary results are isolated and
-represented as unavailable values.
-
-Category breakdowns, monthly trends and period comparisons
-preserve the unavailable monetary result representation.
-
-CSV reports represent unavailable monetary values using
-empty fields.
-
-Write-time financial overflow prevention remains
-unresolved.
-
-Status remains Open.
+Status: Resolved.
 
 ### TD-004: Observation Recovery
 
@@ -411,20 +367,9 @@ Validate navigation across month and year boundaries.
 
 ### TD-009: Budget Progress Overflow Isolation
 
-Budget progress uses BigInteger for intermediate
-financial calculations.
+BigInteger calculations isolate unrepresentable monetary results as nullable Money values while retaining budget status and usage percentage.
 
-However, spending and remaining amounts must fit within
-the Long-based Money representation.
-
-An unrepresentable result may terminate the current
-budget observation and affect other budgets in the same
-collection.
-
-Evaluate per-budget calculation failure isolation and
-an explicit unavailable monetary result representation.
-
-Resolve before production use.
+Status: Resolved.
 
 ### TD-010: Budget Process Death State Restoration
 
@@ -709,27 +654,9 @@ Status: Open.
 
 ### TD-020: Backup Encryption and Authenticity
 
-The current JSON backup format stores financial
-information without encryption or cryptographic
-authentication.
+New exports use password-based AES-256-GCM authenticated encryption. Legacy plaintext imports remain unauthenticated. Security smoke checks were reported successful (10/10); independent security review and broader compatibility testing remain open.
 
-Users receive an explicit warning about unencrypted
-backup files.
-
-Backup content validation protects financial
-relationships but does not establish the authenticity
-of a backup file.
-
-Evaluate an encrypted and authenticated backup format
-with a documented key management and recovery strategy.
-
-Avoid custom cryptographic implementations.
-
-Review before production distribution.
-
-Priority: High.
-
-Status: Open.
+Status: In Progress.
 
 ### TD-021: Backup Memory Consumption and Scalability
 
@@ -837,68 +764,15 @@ Status: Open.
 
 ### TD-025: Android Platform Backup Privacy Configuration
 
-The Android application manifest currently enables
-platform-managed backup.
+Manifest allowBackup=false and explicit cloud/device-transfer exclusion rules are implemented. Platform privacy smoke checks were reported successful (21/21). OEM-specific behavior and existing platform backups remain outside verified coverage.
 
-The backup_rules.xml and data_extraction_rules.xml
-files retain template backup configuration.
-
-This platform-managed mechanism is separate from the
-Finora JSON backup feature.
-
-Financial database and application preference files
-may be eligible for platform-managed backup or device
-transfer depending on Android version and configuration.
-
-An explicit production backup privacy policy has not
-yet been established.
-
-Evaluate:
-
-- Android Auto Backup eligibility.
-- Cloud backup exclusion requirements.
-- Device-to-device transfer behavior.
-- Financial database file exclusions.
-- Application preference backup policy.
-- Android API level compatibility.
-- Device manufacturer-specific behavior.
-
-Resolve the platform backup privacy policy before
-production distribution.
-
-Priority: High.
-
-Status: Open.
+Status: In Progress.
 
 ### TD-026: Backup Validation Hardening
 
-Backup validation currently covers format metadata,
-financial identifiers, currency codes, transaction
-relationships and budget constraints.
+Restore validation now checks aggregate account balances in addition to existing relationship and format checks. Duplicate JSON properties, pathological nesting, record counts, temporal extremes and resource exhaustion require further review.
 
-The initial implementation does not establish
-exhaustive protection against every adversarial or
-pathological backup document.
-
-Evaluate additional coverage for:
-
-- Duplicate JSON property names.
-- Excessively nested JSON structures.
-- Extreme financial values.
-- Aggregate monetary overflow.
-- Pathological record counts.
-- Invalid or extreme temporal values.
-- Additional domain invariant violations.
-- Resource exhaustion during decoding and validation.
-
-Financial correctness and resource safety must be
-preserved when processing untrusted backup files.
-
-Review before production distribution.
-
-Priority: High.
-
-Status: Open.
+Status: In Progress.
 
 ## Repository Governance
 
@@ -925,4 +799,4 @@ See [ADR-002](adr/0002-branch-protection-and-governance.md).
 
 ## Resolved Items
 
-No items have been recorded as resolved at the initial documentation stage.
+FIN-004-TD001, TD-003 and TD-009 are recorded as resolved for the implemented scope. Other open or in-progress items remain tracked above. The portfolio release does not waive unresolved production risks.

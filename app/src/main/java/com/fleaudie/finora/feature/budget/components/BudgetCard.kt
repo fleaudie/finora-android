@@ -134,7 +134,8 @@ private fun BudgetProgressIndicator(
             text =
                 stringResource(
                     R.string.budget_spent_of_limit,
-                    MoneyFormatter.format(progress.spentAmount),
+                    progress.spentAmount?.let(MoneyFormatter::format)
+                        ?: stringResource(R.string.dashboard_amount_unavailable),
                     MoneyFormatter.format(progress.budget.amount),
                 ),
             style = MaterialTheme.typography.titleLarge,
@@ -177,10 +178,12 @@ private fun BudgetUsageDetails(progress: BudgetProgress) {
             )
 
             Text(
-                text = MoneyFormatter.format(progress.remainingAmount),
+                text =
+                    progress.remainingAmount?.let(MoneyFormatter::format)
+                        ?: stringResource(R.string.dashboard_amount_unavailable),
                 style = MaterialTheme.typography.titleMedium,
                 color =
-                    if (progress.remainingAmount.amountInMinorUnits < 0) {
+                    if (progress.status == BudgetStatus.EXCEEDED) {
                         MaterialTheme.colorScheme.error
                     } else {
                         MaterialTheme.colorScheme.onSurface

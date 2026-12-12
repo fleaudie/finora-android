@@ -8,6 +8,7 @@ import com.fleaudie.finora.data.local.dao.TransactionDao
 import com.fleaudie.finora.data.mapper.toDomain
 import com.fleaudie.finora.data.mapper.toEntity
 import com.fleaudie.finora.domain.repository.AccountRepository
+import com.fleaudie.finora.domain.usecase.CalculateAccountBalanceUseCase
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
@@ -19,6 +20,8 @@ internal class AccountRepositoryImpl
         private val transactionDao: TransactionDao,
         private val database: FinoraDatabase,
     ) : AccountRepository {
+        private val calculateAccountBalance = CalculateAccountBalanceUseCase()
+
         override fun observeAccounts(): Flow<List<Account>> =
             accountDao.observeAccounts().map { entities ->
                 entities.map { it.toDomain() }
@@ -44,6 +47,8 @@ internal class AccountRepositoryImpl
                     }
                 }
 
+                validateAccountBalance(account)
+
                 accountDao.upsertAccount(account.toEntity())
             }
         }
@@ -68,5 +73,14 @@ internal class AccountRepositoryImpl
                 isArchived = false,
                 updatedAt = updatedAt,
             )
+        }
+
+        private suspend fun validateAccountBalance(account: Account) {
+            val transactions =
+                transactionDao
+                    .getTransactionsByAccount(account.id)
+                    .map { it.toDomain() }
+
+            calculateAccountBalance(account, transactions)
         }
     }

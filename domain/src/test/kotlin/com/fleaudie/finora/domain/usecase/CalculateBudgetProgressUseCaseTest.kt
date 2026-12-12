@@ -6,6 +6,7 @@ import com.fleaudie.finora.core.model.Money
 import com.fleaudie.finora.core.model.Transaction
 import com.fleaudie.finora.core.model.TransactionType
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 import java.time.Instant
 import java.time.YearMonth
@@ -231,23 +232,27 @@ class CalculateBudgetProgressUseCaseTest {
         )
     }
 
-    @Test(expected = ArithmeticException::class)
-    fun `spending overflow is rejected`() {
-        useCase(
-            budget = budget,
-            transactions =
-                listOf(
-                    transaction(
-                        id = "transaction-1",
-                        amount = Long.MAX_VALUE,
+    @Test
+    fun `spending overflow preserves status and representable remaining amount`() {
+        val result =
+            useCase(
+                budget = budget,
+                transactions =
+                    listOf(
+                        transaction(
+                            id = "transaction-1",
+                            amount = Long.MAX_VALUE,
+                        ),
+                        transaction(
+                            id = "transaction-2",
+                            amount = 1L,
+                        ),
                     ),
-                    transaction(
-                        id = "transaction-2",
-                        amount = 1L,
-                    ),
-                ),
-            zoneId = zoneId,
-        )
+                zoneId = zoneId,
+            )
+        assertNull(result.spentAmount)
+        assertEquals(Money(Long.MIN_VALUE + 10_000L, "TRY"), result.remainingAmount)
+        assertEquals(BudgetStatus.EXCEEDED, result.status)
     }
 
     private fun assertIgnored(transaction: Transaction) {

@@ -52,13 +52,13 @@ internal class BackupViewModelTestHarness(
 
     fun createBackup() {
         viewModel.onAction(
-            BackupAction.CreateBackup(TEST_URI),
+            BackupAction.CreateBackup(TEST_URI, "test-password-123"),
         )
     }
 
     fun selectRestoreFile() {
         viewModel.onAction(
-            BackupAction.SelectRestoreFile(TEST_URI),
+            BackupAction.SelectRestoreFile(TEST_URI, ""),
         )
     }
 

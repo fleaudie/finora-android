@@ -1,12 +1,14 @@
 package com.fleaudie.finora.feature.backup
 
 sealed interface BackupAction {
-    data class CreateBackup(
+    class CreateBackup(
         val uri: String,
+        val password: String,
     ) : BackupAction
 
-    data class SelectRestoreFile(
+    class SelectRestoreFile(
         val uri: String,
+        val password: String,
     ) : BackupAction
 
     data object ConfirmRestore : BackupAction

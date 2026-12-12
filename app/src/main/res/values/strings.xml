@@ -335,10 +335,14 @@
     <string name="backup_title">Backup &amp; restore</string>
     <string name="backup_description">Create or restore a local backup of your financial data.</string>
 
+    <string name="backup_password_title">Backup password</string>
+    <string name="backup_password_confirm">Confirm password</string>
+    <string name="backup_password_create">Use at least 12 characters. A long unique passphrase is recommended. Without it, your backup cannot be restored.</string>
+    <string name="backup_password_restore">Enter your backup password. Leave blank only to import an older unencrypted backup.</string>
     <string name="backup_create">Create backup</string>
     <string name="backup_restore">Restore backup</string>
 
-    <string name="backup_privacy_warning">Backup files are not encrypted. Keep them in a safe location.</string>
+    <string name="backup_privacy_warning">New backups are encrypted. Keep your password safe; it cannot be recovered. Older backups may be unencrypted.</string>
 
     <!-- Backup Preview -->
     <string name="backup_restore_title">Restore backup?</string>
@@ -368,7 +372,7 @@
     <string name="backup_error_read">Unable to read the selected backup file.</string>
     <string name="backup_error_size">The backup exceeds the maximum supported file size of 20 MiB.</string>
     <string name="backup_error_empty">The selected backup file is empty.</string>
-    <string name="backup_error_invalid">The selected file is not a valid or supported Finora backup.</string>
+    <string name="backup_error_invalid">Incorrect password or invalid, damaged or unsupported backup.</string>
     <string name="backup_error_restore">Unable to restore the backup.</string>
 
 

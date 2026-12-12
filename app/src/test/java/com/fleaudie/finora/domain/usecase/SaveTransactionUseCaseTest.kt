@@ -292,22 +292,6 @@ class SaveTransactionUseCaseTest {
         }
 
     @Test
-    fun `invalid currency code is rejected`() =
-        runTest {
-            seedData()
-
-            accountRepository.saveAccount(
-                account.copy(
-                    openingBalance = Money(100_000L, "ZZZ"),
-                ),
-            )
-
-            assertRejected(
-                expense.copy(amount = Money(25_000L, "ZZZ")),
-            )
-        }
-
-    @Test
     fun `updating transaction preserves identity`() =
         runTest {
             seedData()

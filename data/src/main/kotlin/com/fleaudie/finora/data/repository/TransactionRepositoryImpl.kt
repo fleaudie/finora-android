@@ -8,6 +8,7 @@ import com.fleaudie.finora.data.local.dao.TransactionDao
 import com.fleaudie.finora.data.mapper.toDomain
 import com.fleaudie.finora.data.mapper.toEntity
 import com.fleaudie.finora.domain.repository.TransactionRepository
+import com.fleaudie.finora.domain.usecase.CalculateAccountBalanceUseCase
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
@@ -54,12 +55,34 @@ internal class TransactionRepositoryImpl
                         )
                 }
 
+                val previous = transactionDao.getTransaction(transaction.id)?.toDomain()
                 transactionDao.upsertTransaction(transaction.toEntity())
+                validateBalances(previous, transaction)
             }
         }
 
         override suspend fun deleteTransaction(id: String) {
-            transactionDao.deleteTransaction(id)
+            database.withTransaction {
+                val previous = transactionDao.getTransaction(id)?.toDomain()
+                transactionDao.deleteTransaction(id)
+                validateBalances(previous)
+            }
+        }
+
+        private suspend fun validateBalances(vararg transactions: Transaction?) {
+            val accountIds =
+                transactions
+                    .filterNotNull()
+                    .flatMap {
+                        listOfNotNull(it.accountId, it.destinationAccountId)
+                    }.toSet()
+
+            val calculateBalance = CalculateAccountBalanceUseCase()
+            for (accountId in accountIds) {
+                val account = requireNotNull(database.accountDao().getAccount(accountId)).toDomain()
+                val history = transactionDao.getTransactionsByAccount(accountId).map { it.toDomain() }
+                calculateBalance(account, history)
+            }
         }
 
         private suspend fun validateAccount(

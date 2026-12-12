@@ -71,7 +71,7 @@ class BackupCreateViewModelTest {
 
             assertEquals(
                 "encoded-backup",
-                harness.fileHandler.writtenContent,
+                BackupEncryption.decrypt(requireNotNull(harness.fileHandler.writtenContent), "test-password-123"),
             )
 
             assertEquals(

@@ -140,4 +140,21 @@ class ValidateBackupUseCaseTest {
             ),
         )
     }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun overflowingAccountBalanceIsRejected() {
+        useCase(
+            backup.copy(
+                data =
+                    backup.data.copy(
+                        accounts =
+                            listOf(
+                                BackupTestFixtures.account.copy(openingBalance = Money(Long.MAX_VALUE, "TRY")),
+                                BackupTestFixtures.destinationAccount,
+                            ),
+                        transactions = listOf(BackupTestFixtures.income),
+                    ),
+            ),
+        )
+    }
 }

@@ -296,6 +296,46 @@ class TransactionRepositoryIntegrationTest {
             )
         }
 
+    @Test
+    fun transferOverflowRollsBackBothAccounts() =
+        runTest {
+            accountRepository.saveAccount(destination.copy(openingBalance = Money(Long.MAX_VALUE, "TRY")))
+            val result = runCatching { repository.saveTransaction(transfer) }
+            assertTrue(result.exceptionOrNull() is ArithmeticException)
+            assertNull(repository.getTransaction(transfer.id))
+        }
+
+    @Test
+    fun deletingExpenseCannotOverflowBalance() =
+        runTest {
+            accountRepository.saveAccount(account.copy(openingBalance = Money(Long.MAX_VALUE, "TRY")))
+            repository.saveTransaction(expense)
+            database.categoryDao().upsertCategory(
+                category.copy(id = "income", type = CategoryType.INCOME).toEntity(),
+            )
+            val income = expense.copy(id = "income", type = TransactionType.INCOME, categoryId = "income")
+            repository.saveTransaction(income)
+            val result = runCatching { repository.deleteTransaction(expense.id) }
+            assertTrue(result.exceptionOrNull() is ArithmeticException)
+            assertEquals(expense, repository.getTransaction(expense.id))
+        }
+
+    @Test
+    fun movingExpenseCannotOverflowOriginalAccount() =
+        runTest {
+            accountRepository.saveAccount(account.copy(openingBalance = Money(Long.MAX_VALUE, "TRY")))
+            repository.saveTransaction(expense)
+            database.categoryDao().upsertCategory(
+                category.copy(id = "income", type = CategoryType.INCOME).toEntity(),
+            )
+            repository.saveTransaction(
+                expense.copy(id = "income", type = TransactionType.INCOME, categoryId = "income"),
+            )
+            val result = runCatching { repository.saveTransaction(expense.copy(accountId = destination.id)) }
+            assertTrue(result.exceptionOrNull() is ArithmeticException)
+            assertEquals(expense, repository.getTransaction(expense.id))
+        }
+
     private suspend fun assertRejected(transaction: Transaction) {
         val result =
             runCatching {
